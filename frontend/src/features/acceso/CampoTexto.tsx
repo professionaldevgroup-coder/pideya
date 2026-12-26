@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 interface CampoTextoProps {
   etiqueta: string
-  tipo: 'text' | 'email' | 'password'
+  tipo: 'text' | 'email' | 'password' | 'tel' | 'number'
   autoComplete: string
   valor: string
   error?: string

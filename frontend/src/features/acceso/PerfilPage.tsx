@@ -1,9 +1,10 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
-import { ErrorApi, mensajeDeError } from '../../api/http.ts'
+import { useEffect, useState } from 'react'
+import { mensajeDeError } from '../../api/http.ts'
 import { cambiarContrasena, consultarPerfil, guardarPerfil, type Rol, type UsuarioResponse } from './accesoApi.ts'
 import CampoTexto from './CampoTexto.tsx'
 import Encabezado from './Encabezado.tsx'
 import { useSesion } from './sesionContext.ts'
+import { useEnvio } from './useEnvio.ts'
 
 const NOMBRE_ROL: Record<Rol, string> = {
   CLIENTE: 'Cliente',
@@ -52,34 +53,6 @@ function PerfilPage() {
       </main>
     </>
   )
-}
-
-function useEnvio() {
-  const { terminarSiSinSesion } = useSesion()
-  const [errores, setErrores] = useState<Record<string, string>>({})
-  const [mensaje, setMensaje] = useState<string | null>(null)
-  const [exito, setExito] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
-
-  async function enviar(evento: SubmitEvent, accion: () => Promise<string>) {
-    evento.preventDefault()
-    setEnviando(true)
-    setErrores({})
-    setMensaje(null)
-    setExito(null)
-    try {
-      setExito(await accion())
-    } catch (causa) {
-      if (terminarSiSinSesion(causa)) {
-        return
-      }
-      setErrores(causa instanceof ErrorApi ? causa.errores : {})
-      setMensaje(mensajeDeError(causa))
-    }
-    setEnviando(false)
-  }
-
-  return { errores, mensaje, exito, enviando, enviar }
 }
 
 function FormularioNombre({ nombreInicial }: { nombreInicial: string }) {
