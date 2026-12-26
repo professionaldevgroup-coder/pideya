@@ -1,0 +1,12 @@
+# Dependencias y compilados
+node_modules/
+dist/
+dist-ssr/
+
+# Vite y TypeScript
+.vite/
+*.local
+*.tsbuildinfo
+
+# Logs
+*.log

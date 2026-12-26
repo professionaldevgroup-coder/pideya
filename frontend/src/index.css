@@ -1,0 +1,10 @@
+:root {
+  --color-morado: #6c3bd1;
+  --color-amarillo: #ffc93c;
+
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
