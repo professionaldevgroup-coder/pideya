@@ -9,8 +9,11 @@ import com.juanfedevmaster.app.pideya.acceso.repository.TokenRecuperacionReposit
 import com.juanfedevmaster.app.pideya.acceso.repository.UsuarioRepository;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.DatoInvalidoException;
+import java.util.Collection;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -35,19 +38,17 @@ public class UsuarioService implements UserDetailsService {
 	}
 
 	public UsuarioResponse registrarCliente(RegistroRequest registro) {
-		String correo = normalizar(registro.correo());
-		if (usuarioRepository.findByCorreo(correo).isPresent()) {
-			throw correoRegistrado();
-		}
-		String hash = passwordEncoder.encode(registro.contrasena());
-		try {
-			Usuario usuario = usuarioRepository.save(
-					new Usuario(registro.nombre().strip(), correo, hash, Rol.CLIENTE));
-			return respuesta(usuario);
-		} catch (DataIntegrityViolationException e) {
-			// Otro registro con el mismo correo terminó entre la consulta y el guardado
-			throw correoRegistrado();
-		}
+		return respuesta(crear(registro.nombre(), registro.correo(), registro.contrasena(), Rol.CLIENTE));
+	}
+
+	/** Devuelve el identificador de la cuenta creada. */
+	public Long registrarRestaurante(String nombre, String correo, String contrasena) {
+		return crear(nombre, correo, contrasena, Rol.RESTAURANTE).getId();
+	}
+
+	public Map<Long, String> correosDe(Collection<Long> ids) {
+		return usuarioRepository.findAllById(ids).stream()
+				.collect(Collectors.toMap(Usuario::getId, Usuario::getCorreo));
 	}
 
 	public UsuarioResponse consultar(Long id) {
@@ -93,6 +94,20 @@ public class UsuarioService implements UserDetailsService {
 		return usuarioRepository.findByCorreo(normalizar(correo))
 				.map(UsuarioAutenticado::new)
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+	}
+
+	private Usuario crear(String nombre, String correo, String contrasena, Rol rol) {
+		String normalizado = normalizar(correo);
+		if (usuarioRepository.findByCorreo(normalizado).isPresent()) {
+			throw correoRegistrado();
+		}
+		String hash = passwordEncoder.encode(contrasena);
+		try {
+			return usuarioRepository.save(new Usuario(nombre.strip(), normalizado, hash, rol));
+		} catch (DataIntegrityViolationException e) {
+			// Otro registro con el mismo correo terminó entre la consulta y el guardado
+			throw correoRegistrado();
+		}
 	}
 
 	private Usuario buscar(Long id) {

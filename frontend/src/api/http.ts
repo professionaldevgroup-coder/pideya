@@ -59,8 +59,10 @@ function leerTokenCsrf(): string {
 async function leerError(respuesta: Response): Promise<DetalleError> {
   const problema: unknown = await respuesta.json().catch(() => null)
   const datos = esObjeto(problema) ? problema : {}
+  // El 503 trae un mensaje para el usuario; los demás errores del servidor, no
+  const mostrarDetalle = respuesta.status < 500 || respuesta.status === 503
   return {
-    mensaje: respuesta.status < 500 && typeof datos.detail === 'string' ? datos.detail : SISTEMA_NO_DISPONIBLE,
+    mensaje: mostrarDetalle && typeof datos.detail === 'string' ? datos.detail : SISTEMA_NO_DISPONIBLE,
     errores: esObjeto(datos.errores) ? soloTextos(datos.errores) : {},
     sesionExpirada: datos.sesionExpirada === true,
   }

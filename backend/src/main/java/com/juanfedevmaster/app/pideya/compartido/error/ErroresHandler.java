@@ -40,10 +40,20 @@ public class ErroresHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail noEncontrado(NoEncontradoException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+	}
+
+	@ExceptionHandler
 	ProblemDetail datoInvalido(DatoInvalidoException ex) {
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 		problema.setProperty("errores", Map.of(ex.getCampo(), ex.getMessage()));
 		return problema;
+	}
+
+	@ExceptionHandler
+	ProblemDetail servicioNoDisponible(ServicioNoDisponibleException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
 	}
 
 	@ExceptionHandler

@@ -1,9 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
-import logo from './assets/icons/logo.png'
-import marcadorCliente from './assets/icons/marcador-cliente.png'
-import marcadorRestaurante from './assets/icons/marcador-restaurante.png'
 import InicioSesionPage from './features/acceso/InicioSesionPage.tsx'
-import PaginaRol from './features/acceso/PaginaRol.tsx'
 import PerfilPage from './features/acceso/PerfilPage.tsx'
 import RecuperarContrasenaPage from './features/acceso/RecuperarContrasenaPage.tsx'
 import RegistroPage from './features/acceso/RegistroPage.tsx'
@@ -12,7 +8,14 @@ import RutaProtegida from './features/acceso/RutaProtegida.tsx'
 import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
+import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
+import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
+import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
+import MenuRestaurantePage from './features/restaurantes/MenuRestaurantePage.tsx'
+import MiRestaurantePage from './features/restaurantes/MiRestaurantePage.tsx'
+import './features/restaurantes/restaurantes.css'
 import InicioPage from './features/salud/InicioPage.tsx'
+import TarifasPage from './features/tarifas/TarifasPage.tsx'
 
 function RutasConSesion() {
   return (
@@ -23,32 +26,23 @@ function RutasConSesion() {
         <Route path="/recuperar-contrasena" element={<RutaSinSesion><RecuperarContrasenaPage /></RutaSinSesion>} />
         <Route path="/restablecer-contrasena" element={<RestablecerContrasenaPage />} />
         <Route path="/perfil" element={<RutaProtegida><PerfilPage /></RutaProtegida>} />
+        <Route path="/cliente" element={<RutaProtegida rol="CLIENTE"><CatalogoPage /></RutaProtegida>} />
         <Route
-          path="/cliente"
-          element={
-            <RutaProtegida rol="CLIENTE">
-              <PaginaRol titulo="¿Qué quieres pedir hoy?" imagen={marcadorCliente}
-                descripcion="Aquí podrás buscar restaurantes, pedir y seguir tu domicilio." />
-            </RutaProtegida>
-          }
+          path="/cliente/restaurantes/:id"
+          element={<RutaProtegida rol="CLIENTE"><MenuRestaurantePage /></RutaProtegida>}
         />
         <Route
-          path="/restaurante"
-          element={
-            <RutaProtegida rol="RESTAURANTE">
-              <PaginaRol titulo="Tu restaurante" imagen={marcadorRestaurante}
-                descripcion="Aquí podrás gestionar tu menú, tu horario y tus pedidos." />
-            </RutaProtegida>
-          }
+          path="/cliente/direcciones"
+          element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}
         />
+        <Route path="/restaurante" element={<RutaProtegida rol="RESTAURANTE"><MiRestaurantePage /></RutaProtegida>} />
         <Route
           path="/administracion"
-          element={
-            <RutaProtegida rol="ADMINISTRADOR">
-              <PaginaRol titulo="Administración" imagen={logo}
-                descripcion="Aquí podrás gestionar restaurantes, usuarios, cupones y tarifas." />
-            </RutaProtegida>
-          }
+          element={<RutaProtegida rol="ADMINISTRADOR"><AdministracionPage /></RutaProtegida>}
+        />
+        <Route
+          path="/administracion/tarifas"
+          element={<RutaProtegida rol="ADMINISTRADOR"><TarifasPage /></RutaProtegida>}
         />
         <Route path="*" element={<Navigate to="/ingresar" replace />} />
       </Routes>

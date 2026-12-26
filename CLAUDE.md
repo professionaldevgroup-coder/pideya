@@ -181,6 +181,7 @@ Ejemplos de envío: 2 km cuesta $3.000; 2,1 km y 3 km cuestan $4.000; 3,1 km cue
 - URL base de openrouteservice: `https://api.heigit.org`. No uses `api.openrouteservice.org`: fue eliminada en noviembre de 2026 y responde 410.
   - Rutas: `/openrouteservice/v2/directions/driving-car/geojson`
   - Direcciones a coordenadas: `/pelias/v1/search`
+  - Distancias de varios restaurantes en una sola petición: `/openrouteservice/v2/matrix/driving-car`
 - La clave se lee de la variable `ORS_API_KEY`.
 - openrouteservice usa `[lng, lat]` y Leaflet usa `[lat, lng]`. La conversión se hace solo en el adaptador del backend.
 - El frontend nunca llama a openrouteservice.
