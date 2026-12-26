@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./backend/mvnw -f backend/pom.xml package *)",
+      "Bash(./backend/mvnw -f backend/pom.xml compile *)",
+      "Bash(./backend/mvnw -f backend/pom.xml spring-boot:run *)",
+      "Bash(npm --prefix frontend run dev *)",
+      "Bash(npm --prefix frontend run lint *)",
+      "Bash(npm --prefix frontend run build *)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Read(/frontend/node_modules/**)",
+      "Read(/frontend/dist/**)",
+      "Read(/frontend/package-lock.json)",
+      "Read(/backend/target/**)",
+      "Edit(/.env)",
+      "Edit(/tests/**)",
+      "Edit(/backend/src/test/**)",
+      "Edit(/frontend/**/*.test.ts)",
+      "Edit(/frontend/**/*.test.tsx)"
+    ]
+  }
+}
