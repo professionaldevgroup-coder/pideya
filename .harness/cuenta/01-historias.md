@@ -1,11 +1,11 @@
 # Historias: Cuenta
 
-## HU-01: Expiración de la sesión a los 30 minutos
+## HU-01: Expiración de la sesión
 Como usuario con sesión iniciada, quiero que mi sesión expire si dejo de usarla, para que nadie más use mi cuenta.
 
 ### Criterios de aceptación
 Escenario: Expiración por inactividad
-  Dado un usuario sin actividad durante 30 minutos
+  Dado un usuario sin actividad durante el tiempo configurado, de 2 horas
   Cuando intenta consultar o guardar algo que requiere sesión
   Entonces llega al inicio de sesión con el mensaje "Tu sesión expiró. Inicia sesión de nuevo."
 
@@ -150,7 +150,7 @@ Escenario: Contraseña nueva inválida
 - Historial de contraseñas y bloqueo por intentos fallidos.
 
 ## Supuestos
-- El tiempo de expiración pasa de 2 horas a 30 minutos, como indica hoy CLAUDE.md.
+- El tiempo de expiración sigue en 2 horas por decisión del usuario, aunque CLAUDE.md indica 30 minutos.
 - El correo simulado se guarda como un archivo en una carpeta local ignorada por git. No se escribe en los logs ni se expone por la API.
 - El enlace de recuperación vence a los 30 minutos, valor configurable, y sirve una sola vez. Solo el más reciente es válido.
 - La recuperación sirve para los tres roles.

@@ -4,7 +4,10 @@ import marcadorCliente from './assets/icons/marcador-cliente.png'
 import marcadorRestaurante from './assets/icons/marcador-restaurante.png'
 import InicioSesionPage from './features/acceso/InicioSesionPage.tsx'
 import PaginaRol from './features/acceso/PaginaRol.tsx'
+import PerfilPage from './features/acceso/PerfilPage.tsx'
+import RecuperarContrasenaPage from './features/acceso/RecuperarContrasenaPage.tsx'
 import RegistroPage from './features/acceso/RegistroPage.tsx'
+import RestablecerContrasenaPage from './features/acceso/RestablecerContrasenaPage.tsx'
 import RutaProtegida from './features/acceso/RutaProtegida.tsx'
 import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
@@ -17,6 +20,9 @@ function RutasConSesion() {
       <Routes>
         <Route path="/ingresar" element={<RutaSinSesion><InicioSesionPage /></RutaSinSesion>} />
         <Route path="/registro" element={<RutaSinSesion><RegistroPage /></RutaSinSesion>} />
+        <Route path="/recuperar-contrasena" element={<RutaSinSesion><RecuperarContrasenaPage /></RutaSinSesion>} />
+        <Route path="/restablecer-contrasena" element={<RestablecerContrasenaPage />} />
+        <Route path="/perfil" element={<RutaProtegida><PerfilPage /></RutaProtegida>} />
         <Route
           path="/cliente"
           element={

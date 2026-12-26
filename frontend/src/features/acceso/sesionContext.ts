@@ -6,6 +6,10 @@ export interface Sesion {
   expirada: boolean
   iniciar: (inicio: InicioSesionRequest) => Promise<void>
   cerrar: () => Promise<void>
+  actualizar: (usuario: UsuarioResponse) => void
+  olvidar: () => void
+  /** Si el error es por falta de sesión, la da por terminada y devuelve true. */
+  terminarSiSinSesion: (causa: unknown) => boolean
 }
 
 export const SesionContext = createContext<Sesion | null>(null)

@@ -1,6 +1,8 @@
 package com.juanfedevmaster.app.pideya.compartido.config;
 
+import com.juanfedevmaster.app.pideya.acceso.controller.SesionVigenteFilter;
 import com.juanfedevmaster.app.pideya.acceso.domain.Rol;
+import com.juanfedevmaster.app.pideya.acceso.service.UsuarioService;
 import com.juanfedevmaster.app.pideya.compartido.error.ErroresSeguridadHandler;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 
@@ -27,15 +30,17 @@ public class SeguridadConfig {
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
-			ErroresSeguridadHandler erroresSeguridadHandler) throws Exception {
+			ErroresSeguridadHandler erroresSeguridadHandler, UsuarioService usuarioService) throws Exception {
 		return http
 				.authorizeHttpRequests(rutas -> rutas
 						// Sin esto, un error interno se convierte en 401 o 403 al pasar por /error
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/salud").permitAll()
 						.requestMatchers(HttpMethod.GET, RUTAS_SWAGGER).permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sesiones").permitAll()
-						.requestMatchers("/api/sesiones/actual").authenticated()
+						.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sesiones", "/api/recuperaciones",
+								"/api/restablecimientos").permitAll()
+						.requestMatchers("/api/sesiones/actual", "/api/perfiles/actual", "/api/perfiles/actual/contrasena")
+						.authenticated()
 						.requestMatchers("/api/cliente/**").hasRole(Rol.CLIENTE.name())
 						.requestMatchers("/api/restaurante/**").hasRole(Rol.RESTAURANTE.name())
 						.requestMatchers("/api/administracion/**").hasRole(Rol.ADMINISTRADOR.name())
@@ -46,6 +51,7 @@ public class SeguridadConfig {
 				// Un visitante no recibe cookie de sesión: así, una cookie no válida siempre es una sesión expirada
 				.requestCache(cache -> cache.requestCache(new NullRequestCache()))
 				.logout(LogoutConfigurer::disable)
+				.addFilterAfter(new SesionVigenteFilter(usuarioService), SecurityContextHolderFilter.class)
 				.exceptionHandling(errores -> errores
 						.authenticationEntryPoint(erroresSeguridadHandler)
 						.accessDeniedHandler(erroresSeguridadHandler))

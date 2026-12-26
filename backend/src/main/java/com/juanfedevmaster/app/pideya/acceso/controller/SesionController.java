@@ -4,6 +4,7 @@ import com.juanfedevmaster.app.pideya.acceso.dto.InicioSesionRequest;
 import com.juanfedevmaster.app.pideya.acceso.dto.UsuarioResponse;
 import com.juanfedevmaster.app.pideya.acceso.service.SesionService;
 import com.juanfedevmaster.app.pideya.acceso.service.UsuarioAutenticado;
+import com.juanfedevmaster.app.pideya.acceso.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,7 +36,10 @@ public class SesionController {
 
 	private final SesionHttp sesionHttp;
 
-	public SesionController(SesionService sesionService, SesionHttp sesionHttp) {
+	private final UsuarioService usuarioService;
+
+	public SesionController(SesionService sesionService, SesionHttp sesionHttp, UsuarioService usuarioService) {
+		this.usuarioService = usuarioService;
 		this.sesionService = sesionService;
 		this.sesionHttp = sesionHttp;
 	}
@@ -71,7 +75,7 @@ public class SesionController {
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
 	public UsuarioResponse consultar(@AuthenticationPrincipal UsuarioAutenticado usuario) {
-		return respuesta(usuario);
+		return usuarioService.consultar(usuario.getId());
 	}
 
 	@DeleteMapping("/actual")

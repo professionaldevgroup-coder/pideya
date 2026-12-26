@@ -8,6 +8,9 @@ node_modules/
 dist/
 target/
 
+# Correos simulados
+/correos/
+
 # Logs
 *.log
 

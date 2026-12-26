@@ -9,6 +9,7 @@ function InicioSesionPage() {
   const { expirada, iniciar } = useSesion()
   const estadoNavegacion: unknown = useLocation().state
   const registrado = esObjeto(estadoNavegacion) && estadoNavegacion.registrado === true
+  const contrasenaCambiada = esObjeto(estadoNavegacion) && estadoNavegacion.contrasenaCambiada === true
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [errores, setErrores] = useState<Record<string, string>>({})
@@ -36,7 +37,10 @@ function InicioSesionPage() {
       {registrado && (
         <p className="acceso-aviso" role="status">Tu cuenta fue creada. Ya puedes iniciar sesión.</p>
       )}
-      {expirada && !registrado && (
+      {contrasenaCambiada && (
+        <p className="acceso-aviso" role="status">Tu contraseña fue cambiada. Ya puedes iniciar sesión.</p>
+      )}
+      {expirada && !registrado && !contrasenaCambiada && (
         <p className="acceso-aviso" role="status">Tu sesión expiró. Inicia sesión de nuevo.</p>
       )}
       <form noValidate onSubmit={enviar}>
@@ -47,6 +51,7 @@ function InicioSesionPage() {
           valor={contrasena} error={errores.contrasena} onCambio={setContrasena} />
         <button type="submit" disabled={enviando}>Ingresar</button>
       </form>
+      <p><Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link></p>
       <p>¿No tienes cuenta? <Link to="/registro">Regístrate</Link></p>
     </main>
   )

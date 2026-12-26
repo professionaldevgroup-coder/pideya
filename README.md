@@ -105,6 +105,8 @@ Ofrecer una aplicación realista sobre la cual practicar técnicas de pruebas de
    ./backend/mvnw -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=local
    ```
  
+   El correo es simulado: cada mensaje, como el enlace para recuperar la contraseña, queda en un archivo de la carpeta `correos/`.
+
 4. En otra terminal, ejecuta el frontend:
  
    ```bash

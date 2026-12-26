@@ -78,3 +78,24 @@
 .acceso-encabezado span {
   overflow-wrap: anywhere;
 }
+
+.acceso-encabezado nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.acceso-encabezado a {
+  color: var(--color-morado);
+}
+
+.acceso form + form {
+  margin-top: 2rem;
+}
+
+.acceso-datos {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

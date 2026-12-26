@@ -25,6 +25,8 @@ public class Usuario {
 	@Enumerated(EnumType.STRING)
 	private Rol rol;
 
+	private int versionContrasena;
+
 	protected Usuario() {
 	}
 
@@ -33,6 +35,19 @@ public class Usuario {
 		this.correo = correo;
 		this.contrasenaHash = contrasenaHash;
 		this.rol = rol;
+	}
+
+	public void cambiarNombre(String nombre) {
+		this.nombre = nombre;
+	}
+
+	public void cambiarContrasena(String contrasenaHash) {
+		this.contrasenaHash = contrasenaHash;
+		this.versionContrasena++;
+	}
+
+	public int getVersionContrasena() {
+		return versionContrasena;
 	}
 
 	public Long getId() {

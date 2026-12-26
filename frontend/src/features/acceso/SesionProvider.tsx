@@ -52,17 +52,29 @@ function SesionProvider({ children }: { children: ReactNode }) {
     setExpirada(false)
   }
 
+  function olvidar() {
+    setExpirada(false)
+    setUsuario(null)
+  }
+
+  function terminarSiSinSesion(causa: unknown): boolean {
+    if (!(causa instanceof ErrorApi) || causa.estado !== 401) {
+      return false
+    }
+    setExpirada(causa.sesionExpirada)
+    setUsuario(null)
+    return true
+  }
+
   async function cerrar() {
     try {
       await cerrarSesion()
-      setExpirada(false)
+      olvidar()
     } catch (causa) {
-      if (!(causa instanceof ErrorApi) || causa.estado !== 401) {
+      if (!terminarSiSinSesion(causa)) {
         throw causa
       }
-      setExpirada(causa.sesionExpirada)
     }
-    setUsuario(null)
   }
 
   if (cargando) {
@@ -71,7 +83,8 @@ function SesionProvider({ children }: { children: ReactNode }) {
   if (error) {
     return <p className="acceso-aviso" role="alert">{error}</p>
   }
-  return <SesionContext value={{ usuario, expirada, iniciar, cerrar }}>{children}</SesionContext>
+  const sesion = { usuario, expirada, iniciar, cerrar, actualizar: setUsuario, olvidar, terminarSiSinSesion }
+  return <SesionContext value={sesion}>{children}</SesionContext>
 }
 
 export default SesionProvider

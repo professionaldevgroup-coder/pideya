@@ -13,12 +13,19 @@ public class UsuarioAutenticado extends User {
 
 	private final Rol rol;
 
+	private final int versionContrasena;
+
 	public UsuarioAutenticado(Usuario usuario) {
 		super(usuario.getCorreo(), usuario.getContrasenaHash(),
 				AuthorityUtils.createAuthorityList("ROLE_" + usuario.getRol().name()));
 		this.id = usuario.getId();
 		this.nombre = usuario.getNombre();
 		this.rol = usuario.getRol();
+		this.versionContrasena = usuario.getVersionContrasena();
+	}
+
+	public int getVersionContrasena() {
+		return versionContrasena;
 	}
 
 	public Long getId() {

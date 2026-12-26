@@ -21,6 +21,16 @@ export interface InicioSesionRequest {
   contrasena: string
 }
 
+export interface RestablecimientoRequest {
+  token: string
+  contrasena: string
+}
+
+export interface CambioContrasenaRequest {
+  contrasenaActual: string
+  contrasenaNueva: string
+}
+
 export async function registrar(registro: RegistroRequest): Promise<void> {
   await pedir('/api/usuarios', { metodo: 'POST', cuerpo: registro })
 }
@@ -35,6 +45,26 @@ export async function consultarSesion(signal: AbortSignal): Promise<UsuarioRespo
 
 export async function cerrarSesion(): Promise<void> {
   await pedir('/api/sesiones/actual', { metodo: 'DELETE' })
+}
+
+export async function solicitarRecuperacion(correo: string): Promise<void> {
+  await pedir('/api/recuperaciones', { metodo: 'POST', cuerpo: { correo } })
+}
+
+export async function restablecerContrasena(restablecimiento: RestablecimientoRequest): Promise<void> {
+  await pedir('/api/restablecimientos', { metodo: 'POST', cuerpo: restablecimiento })
+}
+
+export async function consultarPerfil(signal: AbortSignal): Promise<UsuarioResponse> {
+  return leerUsuario(await pedir('/api/perfiles/actual', { signal }))
+}
+
+export async function guardarPerfil(nombre: string): Promise<UsuarioResponse> {
+  return leerUsuario(await pedir('/api/perfiles/actual', { metodo: 'PUT', cuerpo: { nombre } }))
+}
+
+export async function cambiarContrasena(cambio: CambioContrasenaRequest): Promise<void> {
+  await pedir('/api/perfiles/actual/contrasena', { metodo: 'PUT', cuerpo: cambio })
 }
 
 function leerUsuario(datos: unknown): UsuarioResponse {
