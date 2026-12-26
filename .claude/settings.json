@@ -9,6 +9,8 @@
       "Bash(npm --prefix frontend run build *)"
     ],
     "deny": [
+      "Bash(docker *)",
+      "Bash(docker-compose *)",
       "Read(/.env)",
       "Read(/frontend/node_modules/**)",
       "Read(/frontend/dist/**)",

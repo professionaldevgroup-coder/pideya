@@ -1,4 +1,4 @@
-package com.juanfedevmaster.app.pideya.salud;
+package com.juanfedevmaster.app.pideya.compartido.salud;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

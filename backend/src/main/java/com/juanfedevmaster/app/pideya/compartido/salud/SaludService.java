@@ -1,4 +1,4 @@
-package com.juanfedevmaster.app.pideya.salud;
+package com.juanfedevmaster.app.pideya.compartido.salud;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
