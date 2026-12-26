@@ -9,9 +9,11 @@ Aplicación web de domicilios de comida, creada como proyecto base para la elect
 - [Para quién está diseñada](#para-quién-está-diseñada)
 - [Funcionalidades principales](#funcionalidades-principales)
 - [Stack tecnológico](#stack-tecnológico)
+- [Instalación](#instalación)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Arquitectura](#arquitectura)
 - [Estados de un pedido](#estados-de-un-pedido)
+- [Reglas de negocio](#reglas-de-negocio)
 - [Estrategia de pruebas](#estrategia-de-pruebas)
 - [Alcance académico](#alcance-académico)
 - [Créditos de los mapas](#créditos-de-los-mapas)
@@ -67,14 +69,71 @@ Ofrecer una aplicación realista sobre la cual practicar técnicas de pruebas de
 |---|---|
 | Frontend | React con TypeScript |
 | Mapas en la web | Leaflet (React Leaflet) con mapas de OpenStreetMap |
-| Backend | Java con Spring Boot |
-| Acceso a datos | Spring Data JPA |
-| Base de datos | PostgreSQL |
+| Backend | Java 21 con Spring Boot 4.1 |
+| Acceso a datos | Spring Data JPA y Flyway |
+| Documentación de la API | Swagger con springdoc |
+| Base de datos | PostgreSQL, instalado localmente |
 | Seguimiento en vivo | Server-Sent Events (SSE) |
 | Direcciones y rutas | openrouteservice |
 | Pagos y correo | Servicios simulados |
  
 > La clave de openrouteservice se configura en el backend. No debe exponerse en el frontend ni subirse al repositorio.
+ 
+## Instalación
+ 
+**Requisitos:** Java 21, Node.js, PostgreSQL instalado localmente y una clave gratuita de openrouteservice, que se obtiene en [account.heigit.org](https://account.heigit.org).
+ 
+1. Crea la base de datos en PostgreSQL:
+ 
+   ```sql
+   CREATE USER pideya WITH PASSWORD 'elige_una_clave';
+   CREATE DATABASE pideya OWNER pideya;
+   ```
+ 
+2. Copia `.env.example` como `.env`, en la raíz del proyecto, y completa los valores:
+ 
+   ```text
+   DB_URL=jdbc:postgresql://localhost:5432/pideya
+   DB_USER=pideya
+   DB_PASSWORD=elige_una_clave
+   ORS_API_KEY=tu_clave
+   ```
+ 
+3. Ejecuta el backend con el perfil `local`. Flyway crea las tablas y carga los datos de ejemplo al iniciar:
+ 
+   ```bash
+   ./backend/mvnw -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+ 
+4. En otra terminal, ejecuta el frontend:
+ 
+   ```bash
+   npm --prefix frontend install
+   npm --prefix frontend run dev
+   ```
+ 
+| Servicio | Dirección |
+|---|---|
+| Aplicación web | http://localhost:5173 |
+| Swagger | http://localhost:8080/swagger-ui.html |
+ 
+### Usuarios de ejemplo
+ 
+Se crean solo con el perfil `local`. Todos tienen la contraseña `PideYa2026*`.
+ 
+| Rol | Correo |
+|---|---|
+| Cliente | `cliente1@pideya.local` |
+| Cliente | `cliente2@pideya.local` |
+| Restaurante | `restaurante1@pideya.local` |
+| Restaurante | `restaurante2@pideya.local` |
+| Administrador | `admin@pideya.local` |
+ 
+Hay dos clientes y dos restaurantes para poder comprobar que ninguno accede a los datos del otro. Son credenciales públicas: no las uses fuera del entorno local.
+ 
+### Windows
+ 
+Usa `backend\mvnw.cmd` en lugar de `./backend/mvnw`.
  
 ## Estructura del repositorio
  
@@ -90,12 +149,49 @@ pideya/
 ├── docs/                # Documentación: funcionalidades, diagramas y decisiones de diseño
 ├── .github/             # Configuración propia de GitHub
 │   └── workflows/       # Integración continua: compila el proyecto en cada cambio
-├── docker-compose.yml   # Opcional: PostgreSQL en Docker, si no está instalado
 ├── .env.example         # Plantilla de variables de entorno, sin claves reales
 ├── .gitignore           # Archivos que no se suben al repositorio
 ├── CLAUDE.md            # Contexto y convenciones para el agente de desarrollo
 └── README.md            # Presentación del proyecto y arquitectura
 ```
+ 
+### Organización del backend
+ 
+El código se organiza primero por módulo de negocio y, dentro de cada módulo, por capas.
+ 
+```text
+com.juanfedevmaster.app.pideya
+├── compartido/          # Configuración, manejo de errores y salud
+├── acceso/              # Registro, sesión, perfil y roles
+├── direcciones/         # Direcciones y cobertura
+├── restaurantes/        # Restaurantes, menú y horarios
+├── carrito/
+├── tarifas/             # Costo de envío y cupones
+├── pagos/
+├── pedidos/
+├── seguimiento/         # Simulación de la entrega
+├── notificaciones/
+├── calificaciones/
+└── administracion/      # Usuarios, configuración y reportes
+```
+ 
+Cada módulo usa solo las capas que necesita:
+ 
+| Capa | Responsabilidad |
+|---|---|
+| `controller` | Recibe las peticiones y devuelve las respuestas |
+| `dto` | Define los datos que entran y salen de la API |
+| `service` | Contiene las reglas de negocio |
+| `domain` | Contiene las entidades y sus estados |
+| `repository` | Accede a la base de datos |
+| `adapter` | Se conecta con servicios externos o simulados |
+ 
+Hay interfaces solo donde aportan:
+ 
+- **Repositorios:** son interfaces de Spring Data, que genera la implementación.
+- **Servicios externos:** mapas, pagos y correo tienen una interfaz en `service` y su implementación en `adapter`. Así se pueden reemplazar por un mock.
+- **Reglas con variantes:** cuando hay dos o más implementaciones reales, por ejemplo tipos de cupón.
+- **Demás servicios de negocio:** son clases, porque tienen una sola implementación.
  
 ## Arquitectura
  
@@ -228,6 +324,48 @@ stateDiagram-v2
 ```
  
 El cliente solo puede cancelar antes de que inicie la preparación. Si el pedido ya estaba pagado, se reembolsa.
+ 
+## Reglas de negocio
+ 
+### Valores iniciales
+ 
+El administrador o la configuración pueden cambiarlos.
+ 
+| Valor | Inicial |
+|---|---|
+| Tarifa base de envío | $3.000, hasta 2 km inclusive |
+| Tarifa adicional | $1.000 por cada km adicional o fracción |
+| Cobertura máxima | 8 km de ruta, inclusive |
+| Tiempo para que el restaurante responda | 5 minutos desde el pago |
+| Expiración de sesión | 30 minutos sin actividad |
+| Velocidad de la moto | 30 km/h, acelerada 10 veces |
+ 
+### Costo de envío
+ 
+Depende de la distancia de la ruta, no de la línea recta, y la distancia no se redondea antes de calcular.
+ 
+| Distancia | Costo |
+|---|---|
+| 2 km | $3.000 |
+| 2,1 km | $4.000 |
+| 3 km | $4.000 |
+| 3,1 km | $5.000 |
+| 8 km | $9.000 |
+| 8,1 km | Sin cobertura |
+ 
+### Cupones
+ 
+- Se rechazan si están vencidos, agotados, ya usados por el cliente o si no se cumple la compra mínima.
+- La compra mínima se compara con el subtotal, sin envío.
+- El descuento se aplica solo al subtotal y nunca lo supera. La excepción es el cupón de envío gratis, que descuenta solo el envío.
+- Si dos clientes usan el último cupón al mismo tiempo, solo uno lo obtiene.
+- Si el pedido se cancela, el cupón se puede usar de nuevo mientras siga vigente.
+ 
+### Carrito y calificaciones
+ 
+- El carrito solo admite productos de un restaurante.
+- Al pagar se validan otra vez el precio, la disponibilidad, el horario y el pedido mínimo.
+- Se califica de 1 a 5, una sola vez por pedido y solo si fue entregado.
  
 ## Estrategia de pruebas
  

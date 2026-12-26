@@ -1,4 +1,4 @@
-package com.juanfedevmaster.app.pideya.configuracion;
+package com.juanfedevmaster.app.pideya.compartido.config;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
