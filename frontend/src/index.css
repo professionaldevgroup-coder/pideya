@@ -1,10 +1,125 @@
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/bricolage-grotesque';
+
 :root {
   --color-morado: #6c3bd1;
+  --color-morado-oscuro: #5528ad;
   --color-amarillo: #ffc93c;
+  --color-texto: #241545;
+  --color-suave: #5c5378;
+  --color-fondo: #f6f4fc;
+  --color-lila: #ebe4fa;
+  --color-borde: #e4def5;
+  --color-blanco: #fff;
+  --color-gris: #4a4259;
+  --color-gris-fondo: #efedf3;
+  --color-error: #b3261e;
+  --color-exito: #1b6e20;
 
-  font-family: system-ui, sans-serif;
+  --fuente-texto: 'Figtree Variable', system-ui, sans-serif;
+  --fuente-titulo: 'Bricolage Grotesque Variable', var(--fuente-texto);
+
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --margen-pagina: clamp(1rem, 4vw, 4.5rem);
+
+  --radio: 0.75rem;
+  --radio-grande: 1rem;
+
+  font-family: var(--fuente-texto);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+a {
+  color: var(--color-morado-oscuro);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input:not([type='checkbox']),
+select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.625rem var(--espacio-3);
+  border: 1px solid #767676;
+  border-radius: var(--radio);
+  background: var(--color-blanco);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+input[type='checkbox'] {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-morado);
+}
+
+button {
+  padding: 0.625rem var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--color-morado);
+  color: var(--color-blanco);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.secundario {
+  border: 2px solid var(--color-morado);
+  background: var(--color-blanco);
+  color: var(--color-morado-oscuro);
+}
+
+button.enlace {
+  padding: var(--espacio-1) 0;
+  background: none;
+  color: var(--color-morado-oscuro);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-amarillo);
+  outline-offset: 2px;
 }

@@ -1,3 +1,155 @@
-.restaurantes-lista form + button {
-  margin-top: 0.5rem;
+.carrito-pagina fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.carrito-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  align-items: start;
+  gap: var(--espacio-5);
+}
+
+.carrito-columnas > ul {
+  margin: 0;
+}
+
+.carrito-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.carrito-resumen p {
+  margin: 0;
+}
+
+.carrito-columnas > .carrito-resumen,
+.carrito-lateral {
+  padding: var(--espacio-5);
+  border: 2px solid var(--color-morado);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
+}
+
+.carrito-lateral {
+  overflow-wrap: anywhere;
+}
+
+.carrito-lateral h2 {
+  margin-top: 0;
+}
+
+.carrito-lateral ul {
+  padding: 0;
+  list-style: none;
+}
+
+.carrito-lateral li {
+  padding: var(--espacio-4) 0;
+  border-top: 1px solid var(--color-borde);
+}
+
+.carrito-lateral li p {
+  margin: 0 0 var(--espacio-2);
+}
+
+.carrito-lateral .carrito-resumen {
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde);
+}
+
+.carrito-linea-titulo,
+.carrito-subtotal {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.carrito-subtotal {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.carrito-cumple {
+  padding: var(--espacio-3);
+  border-radius: var(--radio);
+  background: var(--color-lila);
+}
+
+.carrito-suave,
+.nota-contador {
+  color: var(--color-suave);
+}
+
+.carrito-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.carrito-cantidad {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.carrito-cantidad button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: var(--color-lila);
+  color: var(--color-morado-oscuro);
+  font-size: 1.25rem;
+}
+
+.carrito-cantidad output {
+  min-width: 2rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.barra-carrito {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .carrito-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carrito-lateral {
+    display: none;
+  }
+
+  .barra-carrito {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 500;
+    display: block;
+    padding: var(--espacio-3) var(--espacio-4);
+    border-top: 1px solid var(--color-borde);
+    background: var(--color-blanco);
+  }
+
+  .barra-carrito a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    padding: var(--espacio-4);
+    border-radius: var(--radio);
+    background: var(--color-amarillo);
+    color: var(--color-texto);
+    font-weight: 800;
+    text-decoration: none;
+  }
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorApi } from '../../api/http.ts'
-import CampoTexto from '../acceso/CampoTexto.tsx'
+import { useCliente } from '../../compartido/clienteContext.ts'
 import { useEnvio } from '../acceso/useEnvio.ts'
+import CampoNota from './CampoNota.tsx'
 import { agregarProducto } from './carritoApi.ts'
+import './carrito.css'
 
 interface AgregarProductoProps {
   productoId: number
@@ -12,10 +14,12 @@ interface AgregarProductoProps {
 
 function AgregarProducto({ productoId, direccionId }: AgregarProductoProps) {
   const { errores, mensaje, exito, enviando, enviar } = useEnvio()
-  const [nota, setNota] = useState('')
+  const { carrito } = useCliente()
+  // Nulo mientras el campo de la nota está cerrado
+  const [nota, setNota] = useState<string | null>(null)
 
   async function agregar() {
-    const datos = { productoId, cantidad: 1, nota, direccionId, vaciar: false }
+    const datos = { productoId, cantidad: 1, nota: nota ?? '', direccionId, vaciar: false }
     try {
       await agregarProducto(datos)
     } catch (causa) {
@@ -28,17 +32,29 @@ function AgregarProducto({ productoId, direccionId }: AgregarProductoProps) {
       }
       await agregarProducto({ ...datos, vaciar: true })
     }
-    setNota('')
+    setNota(null)
+    await carrito.recargar()
     return 'Agregado al carrito.'
   }
 
   return (
     <form noValidate onSubmit={(evento) => enviar(evento, agregar)}>
-      <CampoTexto etiqueta="Nota (opcional)" tipo="text" autoComplete="off"
-        valor={nota} error={errores.nota} onCambio={setNota} />
+      <button type="submit" className="producto-agregar" aria-label="Agregar" disabled={enviando}>
+        <span className="producto-agregar-texto">Agregar</span>
+        <span className="producto-agregar-mas" aria-hidden>+</span>
+      </button>
+      {nota === null ? (
+        <button type="button" className="enlace" onClick={() => setNota('')}>Agregar nota</button>
+      ) : (
+        <>
+          <CampoNota valor={nota} error={errores.nota} disabled={enviando} onCambio={setNota} />
+          <button type="button" className="enlace" disabled={enviando} onClick={() => setNota(null)}>
+            Quitar nota
+          </button>
+        </>
+      )}
       {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
       {exito && <p role="status">{exito} <Link to="/cliente/carrito">Ver mi carrito</Link></p>}
-      <button type="submit" disabled={enviando}>Agregar</button>
     </form>
   )
 }

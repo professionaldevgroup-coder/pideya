@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { mensajeDeError } from '../../api/http.ts'
 import { cambiarContrasena, consultarPerfil, guardarPerfil, type Rol, type UsuarioResponse } from './accesoApi.ts'
 import CampoTexto from './CampoTexto.tsx'
-import Encabezado from './Encabezado.tsx'
 import { useSesion } from './sesionContext.ts'
 import { useEnvio } from './useEnvio.ts'
 
@@ -33,7 +32,6 @@ function PerfilPage() {
 
   return (
     <>
-      <Encabezado />
       <main className="acceso">
         <h1>Mi perfil</h1>
         {error && <p className="acceso-error" role="alert">{error}</p>}

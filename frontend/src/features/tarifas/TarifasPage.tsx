@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import CampoTexto from '../acceso/CampoTexto.tsx'
-import Encabezado from '../acceso/Encabezado.tsx'
 import { useEnvio } from '../acceso/useEnvio.ts'
 import { aNumero } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
@@ -11,8 +10,7 @@ function TarifasPage() {
 
   return (
     <>
-      <Encabezado />
-      <main className="acceso">
+      <main className="pagina tarifas">
         <h1>Tarifas de envío</h1>
         {error && <p className="acceso-error" role="alert">{error}</p>}
         {!error && !tarifas && <p role="status">Cargando…</p>}

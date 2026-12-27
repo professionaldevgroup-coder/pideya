@@ -37,7 +37,7 @@ export interface AgregarProductoRequest {
 
 const CARRITO = '/api/cliente/carritos/actual'
 
-export async function consultarCarrito(signal: AbortSignal): Promise<CarritoResponse> {
+export async function consultarCarrito(signal?: AbortSignal): Promise<CarritoResponse> {
   return leerCarrito(await pedir(CARRITO, { signal }))
 }
 

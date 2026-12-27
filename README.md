@@ -11,6 +11,7 @@ Aplicación web de domicilios de comida, creada como proyecto base para la elect
 - [Stack tecnológico](#stack-tecnológico)
 - [Instalación](#instalación)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Diseño visual](#diseño-visual)
 - [Arquitectura](#arquitectura)
 - [Estados de un pedido](#estados-de-un-pedido)
 - [Reglas de negocio](#reglas-de-negocio)
@@ -195,6 +196,19 @@ Hay interfaces solo donde aportan:
 - **Reglas con variantes:** cuando hay dos o más implementaciones reales, por ejemplo tipos de cupón.
 - **Demás servicios de negocio:** son clases, porque tienen una sola implementación.
  
+## Diseño visual
+
+Los mockups están en `docs/design/`. La interfaz ocupa todo el ancho de la pantalla, tiene el menú en la parte superior y se adapta a celulares desde 360 px. Los formularios van centrados; los que tienen mapa usan dos columnas en escritorio.
+
+| Elemento | Definición |
+|---|---|
+| Color principal | Morado `#6C3BD1` |
+| Color de acento | Amarillo `#FFC93C` |
+| Títulos | Bricolage Grotesque |
+| Textos | Figtree |
+| Íconos | Propios para comidas, mapa y estados del pedido; Lucide para lo demás |
+| Carrito | Junto al menú del restaurante en escritorio; en una barra inferior en celular |
+
 ## Arquitectura
  
 Los diagramas siguen el modelo [C4](https://c4model.com/).

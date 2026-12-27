@@ -177,6 +177,19 @@ Ejemplos de envío: 2 km cuesta $3.000; 2,1 km y 3 km cuestan $4.000; 3,1 km cue
 - Toda pantalla que consulta datos maneja carga, error y vacío.
 - El frontend no calcula precios ni decide estados: muestra lo que entrega la API.
  
+### Diseño visual
+Los mockups de `docs/design/` son la referencia visual. Los datos siempre salen de la API.
+- Toda pantalla nueva usa el layout común: menú superior según el rol y contenido a todo el ancho, sin columna central.
+- Excepción: los formularios van centrados, con máximo 480 px, o 1280 px en dos columnas si tienen mapa. Por debajo de 900 px, una sola columna.
+- Responsive desde 360 px, sin desplazamiento horizontal de la página. En celular, el menú se recoge en un botón.
+- En escritorio, el carrito va junto al menú del restaurante. En celular, en una barra inferior.
+- Colores, tipografía y espacios salen de variables CSS, nunca de valores fijos en un componente. Morado `#6C3BD1` para el menú y las acciones, amarillo `#FFC93C` para el carrito y los detalles.
+- No uses texto amarillo sobre blanco ni texto blanco sobre amarillo.
+- Títulos en Bricolage Grotesque y textos en Figtree.
+- Tipos de comida, marcadores y estados del pedido usan los íconos de `frontend/src/assets/icons`; el resto, Lucide.
+- Botones y controles de al menos 44 px, con foco visible y nombre accesible.
+- No muestres enlaces a funciones que aún no existen.
+
 ### Mapas
 - URL base de openrouteservice: `https://api.heigit.org`. No uses `api.openrouteservice.org`: fue eliminada en noviembre de 2026 y responde 410.
   - Rutas: `/openrouteservice/v2/directions/driving-car/geojson`

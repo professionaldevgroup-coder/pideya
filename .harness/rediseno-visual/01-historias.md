@@ -23,7 +23,9 @@ Escenario: Menú según el rol
 Escenario: Menú en celular
   Dado una pantalla angosta
   Cuando pulso el botón de menú
-  Entonces veo los enlaces de mi rol, y se cierran al tocar fuera o con Escape
+  Entonces veo los enlaces de mi rol, incluido "Mis direcciones" para el cliente
+  Y puedo recorrerlos con el teclado
+  Y se cierran al tocar fuera, con Escape o al navegar
 
 Escenario: Pantallas sin sesión
   Dado un visitante en ingreso, registro o recuperación de contraseña
@@ -58,7 +60,7 @@ Escenario: Categorías
 Escenario: Solo abiertos
   Dado restaurantes abiertos y cerrados
   Cuando marca "Solo abiertos"
-  Entonces ve solo los abiertos, combinado con la búsqueda y el tipo
+  Entonces ve solo los que la API entrega como abiertos, combinado con la búsqueda y el tipo
 
 Escenario: Tarjetas
   Dado el catálogo
@@ -86,7 +88,17 @@ Escenario: Productos
   Dado el menú
   Cuando lo ve
   Entonces cada producto es una tarjeta con "Agregar" ("+" en celular) y los agotados dicen "Agotado"
-  Y puede escribir una nota antes de agregar
+  Y puede agregar, editar o quitar una nota antes de agregar, con contador hasta 200
+
+Escenario: Nota en el carrito
+  Dado una línea disponible del carrito
+  Cuando agrega, edita o quita su nota
+  Entonces ve el contador hasta 200 y la línea queda actualizada
+
+Escenario: Avisos del carrito
+  Dado cambio de precio, producto agotado o eliminado, restaurante sin cobertura o mínimo pendiente
+  Cuando ocurre
+  Entonces ve el aviso actual, y el de precio conserva "Entendido"
 
 Escenario: Carrito en escritorio
   Dado una pantalla de escritorio
@@ -125,6 +137,9 @@ Escenario: Mapas
   Dado una pantalla con mapa
   Cuando la ve en celular
   Entonces el mapa cabe en la pantalla, conserva la atribución y no tapa el menú
+
+## Regla general
+No se quita ni cambia ninguna función existente. Lo que no está en el mockup sigue su estilo.
 
 ## Fuera de alcance
 - Backend, API y reglas de negocio.
