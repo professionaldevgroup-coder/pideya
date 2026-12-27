@@ -49,6 +49,10 @@ public class Producto {
 		return id;
 	}
 
+	public Long getRestauranteId() {
+		return restauranteId;
+	}
+
 	public Long getCategoriaId() {
 		return categoriaId;
 	}

@@ -6,12 +6,15 @@ import com.juanfedevmaster.app.pideya.restaurantes.domain.Categoria;
 import com.juanfedevmaster.app.pideya.restaurantes.domain.Producto;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.CategoriaRequest;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.CategoriaResponse;
+import com.juanfedevmaster.app.pideya.restaurantes.dto.ProductoCarritoDto;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.ProductoRequest;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.ProductoResponse;
 import com.juanfedevmaster.app.pideya.restaurantes.repository.CategoriaRepository;
 import com.juanfedevmaster.app.pideya.restaurantes.repository.ProductoRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -46,6 +49,15 @@ public class MenuService {
 		return categorias(restauranteId).stream()
 				.filter(categoria -> !categoria.productos().isEmpty())
 				.toList();
+	}
+
+	/** Por identificador. Los eliminados no aparecen. */
+	@Transactional(readOnly = true)
+	public Map<Long, ProductoCarritoDto> consultarProductos(Collection<Long> ids) {
+		return productoRepository.findAllById(ids).stream()
+				.map(producto -> new ProductoCarritoDto(producto.getId(), producto.getRestauranteId(),
+						producto.getNombre(), producto.getPrecio(), producto.isDisponible()))
+				.collect(Collectors.toMap(ProductoCarritoDto::id, Function.identity()));
 	}
 
 	private List<CategoriaResponse> categorias(Long restauranteId) {

@@ -56,6 +56,7 @@ function Encabezado() {
           {abierto && (
             <nav onClick={() => setAbierto(false)}>
               {usuario && <Link to={RUTA_POR_ROL[usuario.rol]}>Inicio</Link>}
+              {usuario?.rol === 'CLIENTE' && <Link to="/cliente/carrito">Mi carrito</Link>}
               {usuario?.rol === 'CLIENTE' && <Link to="/cliente/direcciones">Mis direcciones</Link>}
               {usuario?.rol === 'ADMINISTRADOR' && <Link to="/administracion/tarifas">Tarifas</Link>}
               <Link to="/perfil">Mi perfil</Link>

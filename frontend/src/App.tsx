@@ -8,6 +8,7 @@ import RutaProtegida from './features/acceso/RutaProtegida.tsx'
 import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
+import CarritoPage from './features/carrito/CarritoPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
@@ -31,6 +32,7 @@ function RutasConSesion() {
           path="/cliente/restaurantes/:id"
           element={<RutaProtegida rol="CLIENTE"><MenuRestaurantePage /></RutaProtegida>}
         />
+        <Route path="/cliente/carrito" element={<RutaProtegida rol="CLIENTE"><CarritoPage /></RutaProtegida>} />
         <Route
           path="/cliente/direcciones"
           element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}

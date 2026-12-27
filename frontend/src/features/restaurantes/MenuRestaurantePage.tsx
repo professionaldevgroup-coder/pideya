@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router'
 import Encabezado from '../acceso/Encabezado.tsx'
+import AgregarProducto from '../carrito/AgregarProducto.tsx'
 import { listarDirecciones } from '../direcciones/direccionesApi.ts'
 import BotonPrimeraDireccion from './BotonPrimeraDireccion.tsx'
 import { consultarMenu, type CatalogoResponse } from './catalogoApi.ts'
@@ -50,6 +51,7 @@ function Menu({ id, direccionId }: { id: number; direccionId: number | null }) {
     return <p role="status">Cargando el menú…</p>
   }
   const { restaurante, categorias } = menu
+  const entrega = restaurante.estadoCobertura !== 'SIN_COBERTURA' && restaurante.estadoCobertura !== 'SIN_RUTA'
   return (
     <>
       <h1>{restaurante.nombre}</h1>
@@ -58,7 +60,7 @@ function Menu({ id, direccionId }: { id: number; direccionId: number | null }) {
       <AvisoCobertura restaurante={restaurante} />
       {direccionId === null && (
         <>
-          <p>Registra tu dirección para saber si te entrega y cuánto cuesta el envío.</p>
+          <p>Registra tu dirección para agregar productos, saber si te entrega y cuánto cuesta el envío.</p>
           <BotonPrimeraDireccion />
         </>
       )}
@@ -73,6 +75,9 @@ function Menu({ id, direccionId }: { id: number; direccionId: number | null }) {
                 {producto.descripcion && <p>{producto.descripcion}</p>}
                 <p>{enPesos(producto.precio)}</p>
                 {!producto.disponible && <p><strong className="restaurantes-cerrado">Agotado</strong></p>}
+                {producto.disponible && direccionId !== null && entrega && (
+                  <AgregarProducto productoId={producto.id} direccionId={direccionId} />
+                )}
               </li>
             ))}
           </ul>
