@@ -84,6 +84,9 @@ public class ResumenService {
 
 	private List<String> impedimentos(CarritoResponse carrito) {
 		List<String> impedimentos = new ArrayList<>();
+		if (carrito.lineas().stream().anyMatch(linea -> linea.estado() == EstadoLinea.NO_DISPONIBLE)) {
+			impedimentos.add(carrito.restauranteNombre() + " no está recibiendo pedidos");
+		}
 		if (!carrito.abierto()) {
 			impedimentos.add(carrito.restauranteNombre() + " está cerrado en este momento");
 		}

@@ -1,18 +1,11 @@
 import { useState } from 'react'
 import { useEnvio } from '../acceso/useEnvio.ts'
-import { enPesos } from '../restaurantes/formatos.ts'
+import { enFecha, enPesos } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
 import { cambiarEstadoCupon, listarCupones, type CuponResponse } from './cuponesApi.ts'
 import './cupones.css'
 import FormularioCupon from './FormularioCupon.tsx'
 import { NOMBRE_ESTADO, NOMBRE_TIPO } from './nombresCupon.ts'
-
-const FECHA_HORA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
-
-/** La API entrega la hora de Bogotá sin zona: se muestra tal cual, sin convertirla. */
-function enFecha(fechaHora: string): string {
-  return FECHA_HORA.format(new Date(fechaHora))
-}
 
 function descuento(cupon: CuponResponse): string {
   if (cupon.valor === null) {

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
 public record CuponAplicadoDto(
+		Long id,
 		String codigo,
 		TipoCupon tipo,
 		@Schema(description = "Cero si el cupón no se puede usar. Nulo si es de envío gratis y no se conoce el envío",

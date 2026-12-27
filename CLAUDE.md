@@ -167,6 +167,7 @@ Ejemplos de envío: 2 km cuesta $3.000; 2,1 km y 3 km cuestan $4.000; 3,1 km cue
 - Las rutas comunes a todos los roles, como sesión y perfil, van sin prefijo de rol y requieren autenticación. Solo son públicas registro, inicio de sesión, recuperación de contraseña, salud y Swagger. Toda ruta no declarada se rechaza.
 - Todo endpoint se documenta en Swagger con su descripción y sus códigos de respuesta. Errores en formato `ProblemDetail`.
 - Cambios de esquema solo con una migración nueva. No edites una migración existente.
+- Antes de poner un archivo en `db/migration` o `db/datos-ejemplo`, comprueba que el puerto 8080 esté libre: DevTools reinicia el backend y aplica la migración sin aprobación. Si está ocupado, no lo pongas y avisa.
 - Los datos de ejemplo van en migraciones repetibles (`R__`), en una ubicación aparte y activas solo con el perfil `local`.
 - Usuarios de ejemplo, todos con la contraseña `PideYa2026*`: `cliente1`, `cliente2`, `restaurante1`, `restaurante2` y `admin`, con el dominio `@pideya.local`. Úsalos para verificar, sobre todo que un usuario no acceda a los datos de otro del mismo rol.
  

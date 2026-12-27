@@ -208,7 +208,7 @@ public class CarritoService {
 		EstadoLinea estado = estado(producto, restaurante);
 		BigDecimal precio = producto == null ? linea.getPrecioReferencia() : producto.precio();
 		boolean cambio = estado == EstadoLinea.DISPONIBLE && precio.compareTo(linea.getPrecioReferencia()) != 0;
-		return new LineaCarritoResponse(linea.getId(),
+		return new LineaCarritoResponse(linea.getId(), linea.getProductoId(),
 				producto == null ? linea.getNombreProducto() : producto.nombre(), linea.getNota(),
 				linea.getCantidad(), precio, cambio ? linea.getPrecioReferencia() : null,
 				precio.multiply(BigDecimal.valueOf(linea.getCantidad())), estado);

@@ -1,0 +1,130 @@
+package com.juanfedevmaster.app.pideya.pedidos.service;
+
+import com.juanfedevmaster.app.pideya.carrito.service.CarritoService;
+import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
+import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
+import com.juanfedevmaster.app.pideya.pagos.domain.ResultadoPago;
+import com.juanfedevmaster.app.pideya.pagos.dto.TarjetaDto;
+import com.juanfedevmaster.app.pideya.pagos.service.PagoService;
+import com.juanfedevmaster.app.pideya.pedidos.domain.ContenidoPedido;
+import com.juanfedevmaster.app.pideya.pedidos.domain.EstadoPedido;
+import com.juanfedevmaster.app.pideya.pedidos.domain.LineaPedido;
+import com.juanfedevmaster.app.pideya.pedidos.domain.Pedido;
+import com.juanfedevmaster.app.pideya.pedidos.dto.CambioEstadoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.LineaPedidoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.repository.PedidoRepository;
+import com.juanfedevmaster.app.pideya.restaurantes.dto.PuntoDto;
+import com.juanfedevmaster.app.pideya.tarifas.service.CuponService;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Guarda, cobra y consulta pedidos. Todo se limita al cliente de la sesión: lo ajeno responde como inexistente. */
+@Service
+@Transactional
+public class PedidoService {
+
+	private static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
+
+	private final PedidoRepository pedidoRepository;
+
+	private final PagoService pagoService;
+
+	private final CuponService cuponService;
+
+	private final CarritoService carritoService;
+
+	private final Clock reloj;
+
+	public PedidoService(PedidoRepository pedidoRepository, PagoService pagoService, CuponService cuponService,
+			CarritoService carritoService, Clock reloj) {
+		this.pedidoRepository = pedidoRepository;
+		this.pagoService = pagoService;
+		this.cuponService = cuponService;
+		this.carritoService = carritoService;
+		this.reloj = reloj;
+	}
+
+	@Transactional(readOnly = true)
+	public PedidoResponse consultar(Long usuarioId, Long id) {
+		return respuesta(pedidoRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow(this::inexistente));
+	}
+
+	/** Un cliente tiene máximo un pedido sin pagar: si ya existe, se actualiza. */
+	public PedidoResponse guardarSinPagar(Long usuarioId, ContenidoPedido contenido, List<LineaPedido> lineas) {
+		Pedido pedido = pedidoRepository.findConBloqueoByUsuarioIdAndEstado(usuarioId, EstadoPedido.CREADO)
+				.orElseGet(() -> new Pedido(usuarioId, ahora()));
+		pedido.cambiarContenido(contenido, lineas);
+		try {
+			return respuesta(pedidoRepository.saveAndFlush(pedido));
+		} catch (DataIntegrityViolationException e) {
+			// Otra petición del mismo cliente lo creó antes
+			throw new ConflictoException("pedido", "Tu pedido cambió mientras tanto. Intenta de nuevo.");
+		}
+	}
+
+	/**
+	 * Cobra una sola vez, y solo si el pedido es igual al que se acaba de calcular. El intento queda en la respuesta
+	 * aunque no se apruebe: lanzar una excepción aquí lo borraría con la transacción.
+	 * Los bloqueos van siempre en el mismo orden: primero el pedido y después el cupón.
+	 */
+	public PedidoResponse cobrar(Long usuarioId, Long id, ContenidoPedido contenido, List<LineaPedido> lineas,
+			TarjetaDto tarjeta) {
+		Pedido pedido = pedidoRepository.findConBloqueoByIdAndUsuarioId(id, usuarioId)
+				.orElseThrow(this::inexistente);
+		if (!pedido.estaSinPagar()) {
+			return respuesta(pedido);
+		}
+		if (!pedido.contiene(contenido, lineas)) {
+			throw new ConflictoException("pedido", "Tu pedido cambió. Revisa el resumen antes de pagar.");
+		}
+		Long cuponId = contenido.cuponId();
+		if (cuponId != null) {
+			cuponService.bloquearParaPagar(cuponId, usuarioId, contenido.subtotal());
+		}
+		if (pagoService.cobrar(id, contenido.total(), tarjeta).resultado() == ResultadoPago.APROBADO) {
+			pedido.pagar(ahora());
+			if (cuponId != null) {
+				cuponService.registrarUso(cuponId, usuarioId, id);
+			}
+			carritoService.vaciar(usuarioId);
+		}
+		return respuesta(pedido);
+	}
+
+	/** Sin fracciones menores al milisegundo: la base las recorta y la hora cambiaría al consultar de nuevo. */
+	private Instant ahora() {
+		return reloj.instant().truncatedTo(ChronoUnit.MILLIS);
+	}
+
+	private NoEncontradoException inexistente() {
+		return new NoEncontradoException("El pedido no existe");
+	}
+
+	private PedidoResponse respuesta(Pedido pedido) {
+		ContenidoPedido contenido = pedido.getContenido();
+		return new PedidoResponse(pedido.getId(), pedido.getEstado(), contenido.restauranteNombre(),
+				contenido.direccionId(), contenido.direccion(), contenido.indicaciones(),
+				new PuntoDto(contenido.latitud(), contenido.longitud()), contenido.distanciaKm(),
+				contenido.tiempoEstimadoMinutos(),
+				pedido.getLineas().stream()
+						.map(linea -> new LineaPedidoResponse(linea.getNombreProducto(), linea.getPrecio(),
+								linea.getCantidad(), linea.getNota(), linea.getValor()))
+						.toList(),
+				contenido.subtotal(), contenido.costoEnvio(), contenido.descuento(), contenido.cuponCodigo(),
+				contenido.total(),
+				pedido.getCambiosEstado().stream()
+						.map(cambio -> new CambioEstadoResponse(cambio.getEstado(),
+								LocalDateTime.ofInstant(cambio.getFecha(), BOGOTA)))
+						.toList(),
+				pagoService.listar(pedido.getId()));
+	}
+
+}

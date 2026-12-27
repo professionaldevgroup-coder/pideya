@@ -134,6 +134,17 @@ Se crean solo con el perfil `local`. Todos tienen la contraseña `PideYa2026*`.
  
 Hay dos clientes y dos restaurantes para poder comprobar que ninguno accede a los datos del otro. Son credenciales públicas: no las uses fuera del entorno local.
  
+### Tarjetas de prueba
+ 
+El pago es simulado: la tarjeta decide el resultado. Sirven cualquier titular, un vencimiento que no haya pasado y un código de 3 dígitos.
+ 
+| Número | Resultado |
+|---|---|
+| `4000 0000 0000 0002` | Rechazada por el banco |
+| `4000 0000 0000 9995` | Fondos insuficientes |
+| `4000 0000 0000 0408` | La pasarela no responde. Falla después de 3 segundos, configurables con `PASARELA_ESPERA` |
+| Cualquier otro de 16 dígitos | Aprobada |
+ 
 ### Windows
  
 Usa `backend\mvnw.cmd` en lugar de `./backend/mvnw`.

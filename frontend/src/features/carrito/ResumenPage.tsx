@@ -1,6 +1,9 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { ErrorApi, esObjeto } from '../../api/http.ts'
 import { useCliente } from '../../compartido/clienteContext.ts'
+import { useEnvio } from '../acceso/useEnvio.ts'
 import type { DireccionResponse } from '../direcciones/direccionesApi.ts'
+import { continuarAlPago } from '../pedidos/pedidosApi.ts'
 import BotonPrimeraDireccion from '../restaurantes/BotonPrimeraDireccion.tsx'
 import { enKilometros, enPesos } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
@@ -10,6 +13,7 @@ import './carrito.css'
 
 function ResumenPage() {
   const [parametros, setParametros] = useSearchParams()
+  const aviso = leerAviso(useLocation().state)
   const { datos: direcciones, error, recargar } = useCliente().direcciones
   // La principal llega de primera
   const direccion = direcciones?.find((d) => String(d.id) === parametros.get('direccion')) ?? direcciones?.[0]
@@ -17,6 +21,7 @@ function ResumenPage() {
   return (
     <main className="pagina resumen-pagina">
       <h1>Resumen del pedido</h1>
+      {aviso && <p className="acceso-aviso" role="alert">{aviso}</p>}
       {error && (
         <>
           <p className="acceso-error" role="alert">{error}</p>
@@ -100,10 +105,43 @@ function Resumen({ direccion }: { direccion: DireccionResponse }) {
         <div className="carrito-resumen">
           <Costos resumen={resumen} />
           <CuponResumen cupon={resumen.cupon} onCambio={recargar} />
+          {resumen.total !== null && impedimentos.length === 0 && (
+            <BotonPago direccionId={direccion.id} total={resumen.total} onCambio={recargar} />
+          )}
         </div>
       </div>
     </>
   )
+}
+
+function BotonPago({ direccionId, total, onCambio }: { direccionId: number; total: number; onCambio: () => void }) {
+  const { mensaje, enviando, ejecutar } = useEnvio()
+  const navegar = useNavigate()
+
+  async function continuar() {
+    try {
+      const pedido = await continuarAlPago(direccionId, total)
+      await navegar(`/cliente/pedidos/${pedido.id}/pago`)
+      return ''
+    } catch (causa) {
+      if (causa instanceof ErrorApi && causa.estado === 409) {
+        onCambio()
+      }
+      throw causa
+    }
+  }
+
+  return (
+    <>
+      {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
+      <button type="button" disabled={enviando} onClick={() => void ejecutar(continuar)}>Continuar al pago</button>
+    </>
+  )
+}
+
+/** El motivo por el que la pantalla de pago devolvió al cliente. */
+function leerAviso(estado: unknown): string | null {
+  return esObjeto(estado) && typeof estado.aviso === 'string' ? estado.aviso : null
 }
 
 function Costos({ resumen }: { resumen: ResumenResponse }) {

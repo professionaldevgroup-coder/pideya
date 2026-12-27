@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 
 public record LineaCarritoResponse(
 		Long id,
+		@Schema(description = "Nulo si el restaurante eliminó el producto", nullable = true)
+		Long productoId,
 		String nombre,
 		String nota,
 		int cantidad,

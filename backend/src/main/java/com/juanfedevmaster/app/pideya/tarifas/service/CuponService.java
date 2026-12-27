@@ -5,6 +5,7 @@ import com.juanfedevmaster.app.pideya.compartido.error.DatoInvalidoException;
 import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
 import com.juanfedevmaster.app.pideya.tarifas.domain.Cupon;
 import com.juanfedevmaster.app.pideya.tarifas.domain.TipoCupon;
+import com.juanfedevmaster.app.pideya.tarifas.domain.UsoCupon;
 import com.juanfedevmaster.app.pideya.tarifas.dto.CuponAplicadoDto;
 import com.juanfedevmaster.app.pideya.tarifas.dto.CuponRequest;
 import com.juanfedevmaster.app.pideya.tarifas.dto.CuponResponse;
@@ -24,6 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -106,7 +108,24 @@ public class CuponService {
 		BigDecimal descuento = motivo.isPresent()
 				? BigDecimal.ZERO
 				: descuentos.get(cupon.getTipo()).calcular(cupon.getValor(), subtotal, costoEnvio).orElse(null);
-		return new CuponAplicadoDto(cupon.getCodigo(), cupon.getTipo(), descuento, motivo.orElse(null));
+		return new CuponAplicadoDto(cupon.getId(), cupon.getCodigo(), cupon.getTipo(), descuento, motivo.orElse(null));
+	}
+
+	/**
+	 * Lo reserva hasta que termine la transacción y lo valida de nuevo: otro cliente que quiera el último uso espera.
+	 * El cupón se lee después de bloquearlo, para contar los usos que se registraron durante la espera.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void bloquearParaPagar(Long cuponId, Long usuarioId, BigDecimal subtotal) {
+		cuponRepository.bloquear(cuponId);
+		motivoRechazo(buscar(cuponId), usuarioId, subtotal).ifPresent(motivo -> {
+			throw new ConflictoException("cupon", motivo + ". No se hizo ningún cobro.");
+		});
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void registrarUso(Long cuponId, Long usuarioId, Long pedidoId) {
+		usoCuponRepository.save(new UsoCupon(cuponId, usuarioId, pedidoId));
 	}
 
 	private Optional<String> motivoRechazo(Cupon cupon, Long usuarioId, BigDecimal subtotal) {
