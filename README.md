@@ -354,6 +354,7 @@ El administrador o la configuración pueden cambiarlos.
 | Cobertura máxima | 8 km de ruta, inclusive |
 | Tiempo para que el restaurante responda | 5 minutos desde el pago |
 | Expiración de sesión | 30 minutos sin actividad |
+| Tiempo de preparación estimado | 20 minutos, igual para todos los restaurantes |
 | Velocidad de la moto | 30 km/h, acelerada 10 veces |
  
 ### Costo de envío

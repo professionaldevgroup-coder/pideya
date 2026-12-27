@@ -1,0 +1,5 @@
+.cupones button,
+.cupones input,
+.cupones select {
+  min-height: 2.75rem;
+}

@@ -30,6 +30,8 @@ public class Carrito {
 
 	private Long restauranteId;
 
+	private Long cuponId;
+
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "carrito_id", nullable = false, updatable = false)
 	@OrderBy("id")
@@ -47,8 +49,10 @@ public class Carrito {
 		return !lineas.isEmpty() && !this.restauranteId.equals(restauranteId);
 	}
 
+	/** También quita el cupón. */
 	public void vaciarPara(Long restauranteId) {
 		lineas.clear();
+		cuponId = null;
 		this.restauranteId = restauranteId;
 	}
 
@@ -86,6 +90,18 @@ public class Carrito {
 
 	public void quitar(LineaCarrito linea) {
 		lineas.remove(linea);
+	}
+
+	public void aplicarCupon(Long cuponId) {
+		this.cuponId = cuponId;
+	}
+
+	public void quitarCupon() {
+		cuponId = null;
+	}
+
+	public Long getCuponId() {
+		return cuponId;
 	}
 
 	public Long getRestauranteId() {

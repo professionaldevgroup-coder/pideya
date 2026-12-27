@@ -10,6 +10,7 @@ import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
 import Layout from './compartido/Layout.tsx'
 import CarritoPage from './features/carrito/CarritoPage.tsx'
+import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
@@ -17,6 +18,7 @@ import MenuRestaurantePage from './features/restaurantes/MenuRestaurantePage.tsx
 import MiRestaurantePage from './features/restaurantes/MiRestaurantePage.tsx'
 import './features/restaurantes/restaurantes.css'
 import InicioPage from './features/salud/InicioPage.tsx'
+import CuponesPage from './features/tarifas/CuponesPage.tsx'
 import TarifasPage from './features/tarifas/TarifasPage.tsx'
 
 function RutasConSesion() {
@@ -35,6 +37,7 @@ function RutasConSesion() {
             element={<RutaProtegida rol="CLIENTE"><MenuRestaurantePage /></RutaProtegida>}
           />
           <Route path="/cliente/carrito" element={<RutaProtegida rol="CLIENTE"><CarritoPage /></RutaProtegida>} />
+          <Route path="/cliente/resumen" element={<RutaProtegida rol="CLIENTE"><ResumenPage /></RutaProtegida>} />
           <Route
             path="/cliente/direcciones"
             element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}
@@ -47,6 +50,10 @@ function RutasConSesion() {
           <Route
             path="/administracion/tarifas"
             element={<RutaProtegida rol="ADMINISTRADOR"><TarifasPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/cupones"
+            element={<RutaProtegida rol="ADMINISTRADOR"><CuponesPage /></RutaProtegida>}
           />
           <Route path="*" element={<Navigate to="/ingresar" replace />} />
         </Route>

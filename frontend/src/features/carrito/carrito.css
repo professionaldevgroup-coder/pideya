@@ -116,6 +116,72 @@
   font-weight: 700;
 }
 
+.resumen-enlace {
+  text-align: center;
+}
+
+.resumen-direccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  max-width: 30rem;
+  margin-bottom: var(--espacio-4);
+  font-weight: 700;
+}
+
+.resumen-pagina button,
+.resumen-pagina input,
+.resumen-pagina select,
+.resumen-enlace {
+  min-height: 2.75rem;
+}
+
+.resumen-pagina > .acceso-aviso {
+  margin: 0 0 var(--espacio-4);
+}
+
+.resumen-tarjeta,
+.resumen-impedimentos {
+  min-width: 0;
+  margin-bottom: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
+}
+
+.resumen-tarjeta h2,
+.resumen-impedimentos p,
+.resumen-cupon h2 {
+  margin-top: 0;
+}
+
+.resumen-lineas {
+  padding: 0;
+  list-style: none;
+}
+
+.resumen-lineas li {
+  padding: var(--espacio-3) 0;
+  border-top: 1px solid var(--color-borde);
+}
+
+.resumen-lineas p {
+  margin: 0;
+}
+
+.resumen-cupon {
+  margin-top: var(--espacio-3);
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde);
+}
+
+.pagina .resumen-cupon form {
+  margin-top: var(--espacio-3);
+  padding: 0;
+  border: 0;
+}
+
 .barra-carrito {
   display: none;
 }

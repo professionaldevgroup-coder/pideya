@@ -13,6 +13,7 @@ import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
 import com.juanfedevmaster.app.pideya.direcciones.domain.Direccion;
 import com.juanfedevmaster.app.pideya.direcciones.domain.EstadoCobertura;
+import com.juanfedevmaster.app.pideya.direcciones.dto.CoberturaResponse;
 import com.juanfedevmaster.app.pideya.direcciones.service.CoberturaService;
 import com.juanfedevmaster.app.pideya.direcciones.service.DireccionService;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.ProductoCarritoDto;
@@ -127,15 +128,21 @@ public class CarritoService {
 	}
 
 	private void validarCobertura(Long usuarioId, Long direccionId, RestauranteCarritoDto restaurante) {
-		Direccion direccion = direccionService.buscarPropia(usuarioId, direccionId);
-		EstadoCobertura estado = coberturaService
-				.calcular(direccion,
-						List.of(new RestauranteActivoDto(restaurante.id(), restaurante.nombre(), restaurante.punto())))
-				.getFirst()
-				.estado();
+		EstadoCobertura estado = cobertura(direccionService.buscarPropia(usuarioId, direccionId), restaurante).estado();
 		if (estado == EstadoCobertura.SIN_COBERTURA || estado == EstadoCobertura.SIN_RUTA) {
 			throw new ConflictoException("cobertura", restaurante.nombre() + " no entrega en esta dirección");
 		}
+	}
+
+	CoberturaResponse cobertura(Direccion direccion, Long restauranteId) {
+		return cobertura(direccion, restauranteService.consultarParaCarrito(restauranteId));
+	}
+
+	private CoberturaResponse cobertura(Direccion direccion, RestauranteCarritoDto restaurante) {
+		return coberturaService
+				.calcular(direccion,
+						List.of(new RestauranteActivoDto(restaurante.id(), restaurante.nombre(), restaurante.punto())))
+				.getFirst();
 	}
 
 	private Carrito buscar(Long usuarioId) {
@@ -156,7 +163,7 @@ public class CarritoService {
 		return producto;
 	}
 
-	private Carrito guardar(Carrito carrito) {
+	Carrito guardar(Carrito carrito) {
 		try {
 			return carritoRepository.save(carrito);
 		} catch (DataIntegrityViolationException e) {
@@ -180,7 +187,7 @@ public class CarritoService {
 		return producto.disponible() ? EstadoLinea.DISPONIBLE : EstadoLinea.AGOTADO;
 	}
 
-	private CarritoResponse respuesta(Carrito carrito) {
+	CarritoResponse respuesta(Carrito carrito) {
 		RestauranteCarritoDto restaurante = restauranteService.consultarParaCarrito(carrito.getRestauranteId());
 		Map<Long, ProductoCarritoDto> productos = productos(carrito.getLineas());
 		List<LineaCarritoResponse> lineas = carrito.getLineas().stream()

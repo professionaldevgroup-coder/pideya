@@ -35,7 +35,7 @@ export interface AgregarProductoRequest {
   vaciar: boolean
 }
 
-const CARRITO = '/api/cliente/carritos/actual'
+export const CARRITO = '/api/cliente/carritos/actual'
 
 export async function consultarCarrito(signal?: AbortSignal): Promise<CarritoResponse> {
   return leerCarrito(await pedir(CARRITO, { signal }))
@@ -61,7 +61,7 @@ export async function vaciarCarrito(): Promise<void> {
   await pedir(CARRITO, { metodo: 'DELETE' })
 }
 
-function leerCarrito(datos: unknown): CarritoResponse {
+export function leerCarrito(datos: unknown): CarritoResponse {
   const c = objeto(datos)
   return {
     restauranteId: opcional(c.restauranteId, numero),

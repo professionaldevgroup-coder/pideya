@@ -24,6 +24,7 @@ const ENLACES: Record<Rol, { ruta: string; texto: string }[]> = {
   ADMINISTRADOR: [
     { ruta: '/administracion', texto: 'Restaurantes' },
     { ruta: '/administracion/tarifas', texto: 'Tarifas' },
+    { ruta: '/administracion/cupones', texto: 'Cupones' },
     { ruta: '/perfil', texto: 'Mi cuenta' },
   ],
 }
@@ -83,7 +84,7 @@ function Buscador() {
   const direccion = lista.find((d) => String(d.id) === parametros.get('direccion')) ?? lista[0]
 
   function elegir(id: string) {
-    if (pathname === '/cliente' || pathname.startsWith('/cliente/restaurantes/')) {
+    if (pathname === '/cliente' || pathname === '/cliente/resumen' || pathname.startsWith('/cliente/restaurantes/')) {
       setParametros({ direccion: id }, { replace: true })
     } else {
       void navigate(`/cliente?direccion=${id}`)
@@ -170,8 +171,10 @@ function Navegacion({ rol, onSalir }: { rol: Rol; onSalir: () => void }) {
 
 function BotonCarrito() {
   const total = unidades(useCliente().carrito.datos)
+  const consulta = new URLSearchParams(useLocation().search).get('direccion')
   return (
-    <Link className="cabecera-carrito" to="/cliente/carrito" aria-label={`Carrito, ${total}`}>
+    <Link className="cabecera-carrito" to={consulta ? `/cliente/carrito?direccion=${consulta}` : '/cliente/carrito'}
+      aria-label={`Carrito, ${total}`}>
       <ShoppingCart aria-hidden />
       <span className="cabecera-carrito-texto">Carrito,</span>
       {total}
