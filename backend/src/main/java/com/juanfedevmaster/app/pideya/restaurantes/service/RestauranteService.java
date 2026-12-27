@@ -15,6 +15,7 @@ import com.juanfedevmaster.app.pideya.restaurantes.dto.MiRestauranteResponse;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.PuntoDto;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.RegistroRestauranteRequest;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.RestauranteActivoDto;
+import com.juanfedevmaster.app.pideya.restaurantes.dto.RestauranteCarritoDto;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.RestauranteCatalogoDto;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.RestauranteResponse;
 import com.juanfedevmaster.app.pideya.restaurantes.repository.ProductoRepository;
@@ -87,6 +88,17 @@ public class RestauranteService {
 			throw new NoEncontradoException("El restaurante no existe");
 		}
 		return paraCatalogo(restaurante);
+	}
+
+	/** También los suspendidos: el carrito sigue mostrando lo que tenía de ellos. */
+	@Transactional(readOnly = true)
+	public RestauranteCarritoDto consultarParaCarrito(Long id) {
+		Restaurante restaurante = buscar(id);
+		PuntoDto punto = restaurante.tieneUbicacion()
+				? new PuntoDto(restaurante.getLatitud(), restaurante.getLongitud())
+				: null;
+		return new RestauranteCarritoDto(restaurante.getId(), restaurante.getNombre(), restaurante.getPedidoMinimo(),
+				estaAbiertoAhora(restaurante), restaurante.getEstado() == EstadoRestaurante.ACTIVO, punto);
 	}
 
 	@Transactional(readOnly = true)

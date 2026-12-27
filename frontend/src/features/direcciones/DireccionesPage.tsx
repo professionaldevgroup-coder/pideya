@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Encabezado from '../acceso/Encabezado.tsx'
+import { useCliente } from '../../compartido/clienteContext.ts'
 import { useEnvio } from '../acceso/useEnvio.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
 import { eliminarDireccion, listarDirecciones, marcarPrincipal, type DireccionResponse } from './direccionesApi.ts'
@@ -9,12 +9,17 @@ import FormularioDireccion from './FormularioDireccion.tsx'
 function DireccionesPage() {
   const { datos: direcciones, error, recargar } = useDatos(listarDirecciones)
   const [parametros] = useSearchParams()
+  const cabecera = useCliente().direcciones
+
+  function actualizar() {
+    recargar()
+    cabecera.recargar()
+  }
   const [editada, setEditada] = useState<DireccionResponse | 'nueva' | null>(parametros.has('nueva') ? 'nueva' : null)
 
   return (
     <>
-      <Encabezado />
-      <main className="acceso restaurantes">
+      <main className="pagina">
         <h1>Mis direcciones</h1>
         {error && <p className="acceso-error" role="alert">{error}</p>}
         {!error && !direcciones && <p role="status">Cargando…</p>}
@@ -23,7 +28,7 @@ function DireccionesPage() {
             guardada={editada === 'nueva' ? null : editada}
             onGuardado={() => {
               setEditada(null)
-              recargar()
+              actualizar()
             }}
             onCancelar={() => setEditada(null)}
           />
@@ -35,7 +40,7 @@ function DireccionesPage() {
             <ul className="restaurantes-lista">
               {direcciones.map((direccion) => (
                 <Fila key={direccion.id} direccion={direccion}
-                  onEditar={() => setEditada(direccion)} onCambio={recargar} />
+                  onEditar={() => setEditada(direccion)} onCambio={actualizar} />
               ))}
             </ul>
           </>
@@ -71,12 +76,12 @@ function Fila({ direccion, onEditar, onCambio }: FilaProps) {
       {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
       <div className="restaurantes-acciones">
         {!direccion.principal && (
-          <button type="button" disabled={enviando} onClick={() => accion(() => marcarPrincipal(direccion.id))}>
+          <button type="button" className="secundario" disabled={enviando} onClick={() => accion(() => marcarPrincipal(direccion.id))}>
             Usar como principal
           </button>
         )}
-        <button type="button" onClick={onEditar}>Editar</button>
-        <button type="button" disabled={enviando} onClick={() => {
+        <button type="button" className="secundario" onClick={onEditar}>Editar</button>
+        <button type="button" className="secundario" disabled={enviando} onClick={() => {
           if (window.confirm(`¿Eliminar "${direccion.nombre}"?`)) {
             accion(() => eliminarDireccion(direccion.id))
           }

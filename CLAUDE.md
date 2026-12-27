@@ -167,6 +167,7 @@ Ejemplos de envío: 2 km cuesta $3.000; 2,1 km y 3 km cuestan $4.000; 3,1 km cue
 - Las rutas comunes a todos los roles, como sesión y perfil, van sin prefijo de rol y requieren autenticación. Solo son públicas registro, inicio de sesión, recuperación de contraseña, salud y Swagger. Toda ruta no declarada se rechaza.
 - Todo endpoint se documenta en Swagger con su descripción y sus códigos de respuesta. Errores en formato `ProblemDetail`.
 - Cambios de esquema solo con una migración nueva. No edites una migración existente.
+- Antes de poner un archivo en `db/migration` o `db/datos-ejemplo`, comprueba que el puerto 8080 esté libre: DevTools reinicia el backend y aplica la migración sin aprobación. Si está ocupado, no lo pongas y avisa.
 - Los datos de ejemplo van en migraciones repetibles (`R__`), en una ubicación aparte y activas solo con el perfil `local`.
 - Usuarios de ejemplo, todos con la contraseña `PideYa2026*`: `cliente1`, `cliente2`, `restaurante1`, `restaurante2` y `admin`, con el dominio `@pideya.local`. Úsalos para verificar, sobre todo que un usuario no acceda a los datos de otro del mismo rol.
  
@@ -177,6 +178,19 @@ Ejemplos de envío: 2 km cuesta $3.000; 2,1 km y 3 km cuestan $4.000; 3,1 km cue
 - Toda pantalla que consulta datos maneja carga, error y vacío.
 - El frontend no calcula precios ni decide estados: muestra lo que entrega la API.
  
+### Diseño visual
+Los mockups de `docs/design/` son la referencia visual. Los datos siempre salen de la API.
+- Toda pantalla nueva usa el layout común: menú superior según el rol y contenido a todo el ancho, sin columna central.
+- Excepción: los formularios van centrados, con máximo 480 px, o 1280 px en dos columnas si tienen mapa. Por debajo de 900 px, una sola columna.
+- Responsive desde 360 px, sin desplazamiento horizontal de la página. En celular, el menú se recoge en un botón.
+- En escritorio, el carrito va junto al menú del restaurante. En celular, en una barra inferior.
+- Colores, tipografía y espacios salen de variables CSS, nunca de valores fijos en un componente. Morado `#6C3BD1` para el menú y las acciones, amarillo `#FFC93C` para el carrito y los detalles.
+- No uses texto amarillo sobre blanco ni texto blanco sobre amarillo.
+- Títulos en Bricolage Grotesque y textos en Figtree.
+- Tipos de comida, marcadores y estados del pedido usan los íconos de `frontend/src/assets/icons`; el resto, Lucide.
+- Botones y controles de al menos 44 px, con foco visible y nombre accesible.
+- No muestres enlaces a funciones que aún no existen.
+
 ### Mapas
 - URL base de openrouteservice: `https://api.heigit.org`. No uses `api.openrouteservice.org`: fue eliminada en noviembre de 2026 y responde 410.
   - Rutas: `/openrouteservice/v2/directions/driving-car/geojson`

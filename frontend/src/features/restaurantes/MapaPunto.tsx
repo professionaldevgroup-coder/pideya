@@ -22,7 +22,7 @@ function MapaPunto({ punto, icono, onCambio }: MapaPuntoProps) {
   const posicion: [number, number] | null = punto ? [punto.latitud, punto.longitud] : null
 
   return (
-    <MapContainer center={posicion ?? MEDELLIN} zoom={13} className="restaurantes-mapa">
+    <MapContainer center={posicion ?? MEDELLIN} zoom={posicion ? 17 : 13} className="restaurantes-mapa">
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

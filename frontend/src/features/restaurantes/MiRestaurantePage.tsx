@@ -1,4 +1,3 @@
-import Encabezado from '../acceso/Encabezado.tsx'
 import { enPesos } from './formatos.ts'
 import FormularioHorario from './FormularioHorario.tsx'
 import Menu from './Menu.tsx'
@@ -14,8 +13,7 @@ function MiRestaurantePage() {
 
   return (
     <>
-      <Encabezado />
-      <main className="acceso restaurantes">
+      <main className="pagina mi-restaurante">
         {error && <p className="acceso-error" role="alert">{error}</p>}
         {!error && (!datos || !menu.datos) && <p role="status">Cargando…</p>}
         {datos && menu.datos && (
@@ -29,11 +27,13 @@ function MiRestaurantePage() {
             <p>Pedido mínimo: {enPesos(datos.pedidoMinimo)}</p>
             <p><strong>{datos.abiertoAhora ? 'Abierto ahora' : 'Cerrado ahora'}</strong></p>
             {datos.avisos.map((aviso) => <p key={aviso} className="acceso-aviso" role="status">{aviso}</p>)}
-            <FormularioHorario horario={datos.horario} onGuardado={restaurante.recargar} />
-            <Menu categorias={menu.datos} onCambio={() => {
-              menu.recargar()
-              restaurante.recargar()
-            }} />
+            <div className="mi-restaurante-columnas">
+              <Menu categorias={menu.datos} onCambio={() => {
+                menu.recargar()
+                restaurante.recargar()
+              }} />
+              <FormularioHorario horario={datos.horario} onGuardado={restaurante.recargar} />
+            </div>
           </>
         )}
       </main>

@@ -8,43 +8,65 @@ import RutaProtegida from './features/acceso/RutaProtegida.tsx'
 import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
+import Layout from './compartido/Layout.tsx'
+import CarritoPage from './features/carrito/CarritoPage.tsx'
+import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
+import ComprobantePage from './features/pedidos/ComprobantePage.tsx'
+import PagoPage from './features/pedidos/PagoPage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
 import MenuRestaurantePage from './features/restaurantes/MenuRestaurantePage.tsx'
 import MiRestaurantePage from './features/restaurantes/MiRestaurantePage.tsx'
 import './features/restaurantes/restaurantes.css'
 import InicioPage from './features/salud/InicioPage.tsx'
+import CuponesPage from './features/tarifas/CuponesPage.tsx'
 import TarifasPage from './features/tarifas/TarifasPage.tsx'
 
 function RutasConSesion() {
   return (
     <SesionProvider>
       <Routes>
-        <Route path="/ingresar" element={<RutaSinSesion><InicioSesionPage /></RutaSinSesion>} />
-        <Route path="/registro" element={<RutaSinSesion><RegistroPage /></RutaSinSesion>} />
-        <Route path="/recuperar-contrasena" element={<RutaSinSesion><RecuperarContrasenaPage /></RutaSinSesion>} />
-        <Route path="/restablecer-contrasena" element={<RestablecerContrasenaPage />} />
-        <Route path="/perfil" element={<RutaProtegida><PerfilPage /></RutaProtegida>} />
-        <Route path="/cliente" element={<RutaProtegida rol="CLIENTE"><CatalogoPage /></RutaProtegida>} />
-        <Route
-          path="/cliente/restaurantes/:id"
-          element={<RutaProtegida rol="CLIENTE"><MenuRestaurantePage /></RutaProtegida>}
-        />
-        <Route
-          path="/cliente/direcciones"
-          element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}
-        />
-        <Route path="/restaurante" element={<RutaProtegida rol="RESTAURANTE"><MiRestaurantePage /></RutaProtegida>} />
-        <Route
-          path="/administracion"
-          element={<RutaProtegida rol="ADMINISTRADOR"><AdministracionPage /></RutaProtegida>}
-        />
-        <Route
-          path="/administracion/tarifas"
-          element={<RutaProtegida rol="ADMINISTRADOR"><TarifasPage /></RutaProtegida>}
-        />
-        <Route path="*" element={<Navigate to="/ingresar" replace />} />
+        <Route element={<Layout />}>
+          <Route path="/ingresar" element={<RutaSinSesion><InicioSesionPage /></RutaSinSesion>} />
+          <Route path="/registro" element={<RutaSinSesion><RegistroPage /></RutaSinSesion>} />
+          <Route path="/recuperar-contrasena" element={<RutaSinSesion><RecuperarContrasenaPage /></RutaSinSesion>} />
+          <Route path="/restablecer-contrasena" element={<RestablecerContrasenaPage />} />
+          <Route path="/perfil" element={<RutaProtegida><PerfilPage /></RutaProtegida>} />
+          <Route path="/cliente" element={<RutaProtegida rol="CLIENTE"><CatalogoPage /></RutaProtegida>} />
+          <Route
+            path="/cliente/restaurantes/:id"
+            element={<RutaProtegida rol="CLIENTE"><MenuRestaurantePage /></RutaProtegida>}
+          />
+          <Route path="/cliente/carrito" element={<RutaProtegida rol="CLIENTE"><CarritoPage /></RutaProtegida>} />
+          <Route path="/cliente/resumen" element={<RutaProtegida rol="CLIENTE"><ResumenPage /></RutaProtegida>} />
+          <Route
+            path="/cliente/pedidos/:id"
+            element={<RutaProtegida rol="CLIENTE"><ComprobantePage /></RutaProtegida>}
+          />
+          <Route
+            path="/cliente/pedidos/:id/pago"
+            element={<RutaProtegida rol="CLIENTE"><PagoPage /></RutaProtegida>}
+          />
+          <Route
+            path="/cliente/direcciones"
+            element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}
+          />
+          <Route path="/restaurante" element={<RutaProtegida rol="RESTAURANTE"><MiRestaurantePage /></RutaProtegida>} />
+          <Route
+            path="/administracion"
+            element={<RutaProtegida rol="ADMINISTRADOR"><AdministracionPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/tarifas"
+            element={<RutaProtegida rol="ADMINISTRADOR"><TarifasPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/cupones"
+            element={<RutaProtegida rol="ADMINISTRADOR"><CuponesPage /></RutaProtegida>}
+          />
+          <Route path="*" element={<Navigate to="/ingresar" replace />} />
+        </Route>
       </Routes>
     </SesionProvider>
   )

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Encabezado from '../acceso/Encabezado.tsx'
 import { useEnvio } from '../acceso/useEnvio.ts'
 import FormularioRestaurante from './FormularioRestaurante.tsx'
 import { cambiarEstado, listarRestaurantes, type RestauranteResponse } from './restaurantesApi.ts'
@@ -16,8 +15,7 @@ function AdministracionPage() {
 
   return (
     <>
-      <Encabezado />
-      <main className="acceso restaurantes">
+      <main className="pagina">
         <h1>Restaurantes</h1>
         {error && <p className="acceso-error" role="alert">{error}</p>}
         {!error && !restaurantes && <p role="status">Cargando…</p>}
@@ -78,8 +76,8 @@ function Fila({ restaurante, onEditar, onCambio }: FilaProps) {
       <p>{restaurante.correo} · <strong>{activo ? 'Activo' : 'Suspendido'}</strong></p>
       {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
       <div className="restaurantes-acciones">
-        <button type="button" onClick={onEditar}>Editar</button>
-        <button type="button" disabled={enviando} onClick={alternar}>{activo ? 'Suspender' : 'Activar'}</button>
+        <button type="button" className="secundario" onClick={onEditar}>Editar</button>
+        <button type="button" className="secundario" disabled={enviando} onClick={alternar}>{activo ? 'Suspender' : 'Activar'}</button>
       </div>
     </li>
   )

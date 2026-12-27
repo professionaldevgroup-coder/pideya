@@ -45,8 +45,8 @@ function Categoria({ categoria, categorias, onCambio }: MenuProps & { categoria:
       <h3>{categoria.nombre}</h3>
       {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
       <div className="restaurantes-acciones">
-        <button type="button" onClick={() => setRenombrando(!renombrando)}>Renombrar</button>
-        <button type="button" disabled={enviando} onClick={eliminar}>Eliminar categoría</button>
+        <button type="button" className="secundario" onClick={() => setRenombrando(!renombrando)}>Renombrar</button>
+        <button type="button" className="secundario" disabled={enviando} onClick={eliminar}>Eliminar categoría</button>
       </div>
       {renombrando && (
         <FormularioCategoria categoria={categoria} onGuardado={() => {
@@ -67,7 +67,7 @@ function Categoria({ categoria, categorias, onCambio }: MenuProps & { categoria:
             onCambio()
           }} />
       ) : (
-        <button type="button" onClick={() => setAgregando(true)}>Agregar producto</button>
+        <button type="button" className="secundario" onClick={() => setAgregando(true)}>Agregar producto</button>
       )}
     </article>
   )
@@ -111,12 +111,12 @@ function Producto({ producto, categorias, onCambio }: ProductoProps) {
       <p>{producto.disponible ? 'Disponible' : 'Agotado'}</p>
       {mensaje && <p className="acceso-error" role="alert">{mensaje}</p>}
       <div className="restaurantes-acciones">
-        <button type="button" disabled={enviando}
+        <button type="button" className="secundario" disabled={enviando}
           onClick={() => accion(() => cambiarDisponibilidad(producto.id, !producto.disponible))}>
           {producto.disponible ? 'Marcar agotado' : 'Marcar disponible'}
         </button>
-        <button type="button" onClick={() => setEditando(true)}>Editar</button>
-        <button type="button" disabled={enviando} onClick={() => {
+        <button type="button" className="secundario" onClick={() => setEditando(true)}>Editar</button>
+        <button type="button" className="secundario" disabled={enviando} onClick={() => {
           if (window.confirm(`¿Eliminar "${producto.nombre}"?`)) {
             accion(() => eliminarProducto(producto.id))
           }
@@ -196,7 +196,7 @@ function FormularioProducto({ producto, categoriaId, categorias, onGuardado, onC
       <CampoTexto etiqueta="Precio (pesos)" tipo="number" autoComplete="off"
         valor={precio} error={errores.precio} onCambio={setPrecio} />
       <button type="submit" disabled={enviando}>Guardar producto</button>
-      <button type="button" onClick={onCancelar}>Cancelar</button>
+      <button type="button" className="secundario" onClick={onCancelar}>Cancelar</button>
     </form>
   )
 }

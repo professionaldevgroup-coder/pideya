@@ -52,6 +52,11 @@ public class ErroresHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail pagoRechazado(PagoRechazadoException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.PAYMENT_REQUIRED, ex.getMessage());
+	}
+
+	@ExceptionHandler
 	ProblemDetail servicioNoDisponible(ServicioNoDisponibleException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
 	}

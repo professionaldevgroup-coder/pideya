@@ -11,6 +11,7 @@ Aplicación web de domicilios de comida, creada como proyecto base para la elect
 - [Stack tecnológico](#stack-tecnológico)
 - [Instalación](#instalación)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Diseño visual](#diseño-visual)
 - [Arquitectura](#arquitectura)
 - [Estados de un pedido](#estados-de-un-pedido)
 - [Reglas de negocio](#reglas-de-negocio)
@@ -133,6 +134,17 @@ Se crean solo con el perfil `local`. Todos tienen la contraseña `PideYa2026*`.
  
 Hay dos clientes y dos restaurantes para poder comprobar que ninguno accede a los datos del otro. Son credenciales públicas: no las uses fuera del entorno local.
  
+### Tarjetas de prueba
+ 
+El pago es simulado: la tarjeta decide el resultado. Sirven cualquier titular, un vencimiento que no haya pasado y un código de 3 dígitos.
+ 
+| Número | Resultado |
+|---|---|
+| `4000 0000 0000 0002` | Rechazada por el banco |
+| `4000 0000 0000 9995` | Fondos insuficientes |
+| `4000 0000 0000 0408` | La pasarela no responde. Falla después de 3 segundos, configurables con `PASARELA_ESPERA` |
+| Cualquier otro de 16 dígitos | Aprobada |
+ 
 ### Windows
  
 Usa `backend\mvnw.cmd` en lugar de `./backend/mvnw`.
@@ -195,6 +207,19 @@ Hay interfaces solo donde aportan:
 - **Reglas con variantes:** cuando hay dos o más implementaciones reales, por ejemplo tipos de cupón.
 - **Demás servicios de negocio:** son clases, porque tienen una sola implementación.
  
+## Diseño visual
+
+Los mockups están en `docs/design/`. La interfaz ocupa todo el ancho de la pantalla, tiene el menú en la parte superior y se adapta a celulares desde 360 px. Los formularios van centrados; los que tienen mapa usan dos columnas en escritorio.
+
+| Elemento | Definición |
+|---|---|
+| Color principal | Morado `#6C3BD1` |
+| Color de acento | Amarillo `#FFC93C` |
+| Títulos | Bricolage Grotesque |
+| Textos | Figtree |
+| Íconos | Propios para comidas, mapa y estados del pedido; Lucide para lo demás |
+| Carrito | Junto al menú del restaurante en escritorio; en una barra inferior en celular |
+
 ## Arquitectura
  
 Los diagramas siguen el modelo [C4](https://c4model.com/).
@@ -340,6 +365,7 @@ El administrador o la configuración pueden cambiarlos.
 | Cobertura máxima | 8 km de ruta, inclusive |
 | Tiempo para que el restaurante responda | 5 minutos desde el pago |
 | Expiración de sesión | 30 minutos sin actividad |
+| Tiempo de preparación estimado | 20 minutos, igual para todos los restaurantes |
 | Velocidad de la moto | 30 km/h, acelerada 10 veces |
  
 ### Costo de envío

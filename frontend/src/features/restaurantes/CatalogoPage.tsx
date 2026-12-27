@@ -1,7 +1,7 @@
+import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import Encabezado from '../acceso/Encabezado.tsx'
-import { listarDirecciones } from '../direcciones/direccionesApi.ts'
+import { useCliente } from '../../compartido/clienteContext.ts'
 import BotonPrimeraDireccion from './BotonPrimeraDireccion.tsx'
 import { listarCatalogo, type CatalogoResponse } from './catalogoApi.ts'
 import FichaRestaurante from './FichaRestaurante.tsx'
@@ -11,27 +11,44 @@ import { TIPO_COMIDA } from './tiposComida.ts'
 import { useDatos } from './useDatos.ts'
 
 function CatalogoPage() {
-  const { datos: direcciones, error, recargar } = useDatos(listarDirecciones)
-  const [parametros, setParametros] = useSearchParams()
-  const [busqueda, setBusqueda] = useState('')
+  const { direcciones: consulta, busqueda, setBusqueda } = useCliente()
+  const { datos: direcciones, error, recargar } = consulta
+  const [parametros] = useSearchParams()
   const [tipo, setTipo] = useState<TipoComida | null>(null)
+  const [soloAbiertos, setSoloAbiertos] = useState(false)
   // La principal llega de primera
   const direccion = direcciones?.find((d) => String(d.id) === parametros.get('direccion')) ?? direcciones?.[0]
 
   function limpiar() {
     setBusqueda('')
     setTipo(null)
+    setSoloAbiertos(false)
   }
 
   return (
-    <>
-      <Encabezado />
-      <main className="acceso restaurantes">
+    <main className="catalogo">
+      <section className="catalogo-encabezado">
         <h1>¿Qué quieres pedir hoy?</h1>
+        {direccion && (
+          <div className="catalogo-tipos" role="group" aria-label="Tipo de comida">
+            <button type="button" aria-pressed={tipo === null} onClick={() => setTipo(null)}>
+              <LayoutGrid aria-hidden />
+              Todos
+            </button>
+            {TIPOS_COMIDA.map((t) => (
+              <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(tipo === t ? null : t)}>
+                <img src={TIPO_COMIDA[t].icono} alt="" />
+                {TIPO_COMIDA[t].nombre}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="pagina">
         {error && (
           <>
             <p className="acceso-error" role="alert">{error}</p>
-            <button type="button" onClick={recargar}>Reintentar</button>
+            <button type="button" className="secundario" onClick={recargar}>Reintentar</button>
           </>
         )}
         {!error && !direcciones && <p role="status">Cargando…</p>}
@@ -41,37 +58,21 @@ function CatalogoPage() {
             <BotonPrimeraDireccion />
           </>
         )}
-        {direcciones && direccion && (
+        {direccion && (
           <>
-            <div className="restaurantes-filtros">
+            <div className="catalogo-titulo">
+              <h2>Restaurantes que llegan a tu dirección</h2>
               <label>
-                Entregar en
-                <select value={direccion.id}
-                  onChange={(e) => setParametros({ direccion: e.target.value }, { replace: true })}>
-                  {direcciones.map((d) => (
-                    <option key={d.id} value={d.id}>{d.nombre}: {d.direccion}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Buscar por nombre o tipo de comida
-                <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-              </label>
-              <label>
-                Tipo de comida
-                <select value={tipo ?? ''}
-                  onChange={(e) => setTipo(TIPOS_COMIDA.find((t) => t === e.target.value) ?? null)}>
-                  <option value="">Todos</option>
-                  {TIPOS_COMIDA.map((t) => <option key={t} value={t}>{TIPO_COMIDA[t].nombre}</option>)}
-                </select>
+                <input type="checkbox" checked={soloAbiertos} onChange={(e) => setSoloAbiertos(e.target.checked)} />
+                Solo abiertos
               </label>
             </div>
             <Restaurantes key={direccion.id} direccionId={direccion.id} busqueda={busqueda} tipo={tipo}
-              onLimpiar={limpiar} />
+              soloAbiertos={soloAbiertos} onLimpiar={limpiar} />
           </>
         )}
-      </main>
-    </>
+      </section>
+    </main>
   )
 }
 
@@ -79,12 +80,13 @@ interface RestaurantesProps {
   direccionId: number
   busqueda: string
   tipo: TipoComida | null
+  soloAbiertos: boolean
   onLimpiar: () => void
 }
 
-function Restaurantes({ direccionId, busqueda, tipo, onLimpiar }: RestaurantesProps) {
+function Restaurantes({ direccionId, busqueda, tipo, soloAbiertos, onLimpiar }: RestaurantesProps) {
   const { datos: restaurantes, error, recargar } = useDatos((signal) => listarCatalogo(direccionId, signal))
-  const reintentar = <button type="button" onClick={recargar}>Reintentar</button>
+  const reintentar = <button type="button" className="secundario" onClick={recargar}>Reintentar</button>
 
   if (error) {
     return (
@@ -101,12 +103,12 @@ function Restaurantes({ direccionId, busqueda, tipo, onLimpiar }: RestaurantesPr
     return <p>Ningún restaurante entrega en esta dirección. Prueba con otra.</p>
   }
 
-  const visibles = filtrarRestaurantes(restaurantes, busqueda, tipo)
+  const visibles = filtrarRestaurantes(restaurantes, busqueda, tipo, soloAbiertos)
   if (visibles.length === 0) {
     return (
       <>
         <p>No hay resultados para tu búsqueda.</p>
-        <button type="button" onClick={onLimpiar}>Limpiar búsqueda y filtro</button>
+        <button type="button" className="secundario" onClick={onLimpiar}>Limpiar búsqueda y filtro</button>
       </>
     )
   }
@@ -131,13 +133,14 @@ function Restaurantes({ direccionId, busqueda, tipo, onLimpiar }: RestaurantesPr
 
 function Lista({ restaurantes, direccionId }: { restaurantes: CatalogoResponse[]; direccionId: number }) {
   return (
-    <ul className="restaurantes-lista">
+    <ul className="catalogo-lista">
       {restaurantes.map((restaurante) => (
         <li key={restaurante.id}>
-          <h2>
-            <Link to={`/cliente/restaurantes/${restaurante.id}?direccion=${direccionId}`}>{restaurante.nombre}</Link>
-          </h2>
-          <FichaRestaurante restaurante={restaurante} />
+          <FichaRestaurante restaurante={restaurante} titulo={
+            <h3>
+              <Link to={`/cliente/restaurantes/${restaurante.id}?direccion=${direccionId}`}>{restaurante.nombre}</Link>
+            </h3>
+          } />
         </li>
       ))}
     </ul>

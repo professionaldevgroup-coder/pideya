@@ -1,107 +1,498 @@
-.acceso.restaurantes {
-  max-width: 40rem;
-}
-
-.restaurantes-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
+/* Listas en tarjetas: menú propio, administración, direcciones y carrito */
 .restaurantes-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--espacio-4);
   padding: 0;
   list-style: none;
 }
 
 .restaurantes-lista > li,
+.pagina form,
 .restaurantes-categoria {
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 0.5rem;
+  min-width: 0;
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
   overflow-wrap: anywhere;
+}
+
+/* Un formulario dentro de una tarjeta no dibuja otra */
+.restaurantes-lista form,
+.restaurantes-categoria form {
+  padding: 0;
+  border: 0;
+}
+
+.restaurantes-categoria {
+  margin-bottom: var(--espacio-4);
+}
+
+/* Con mapa: campos y botones a la izquierda, mapa a la derecha */
+.pagina form.con-mapa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: var(--espacio-4) var(--espacio-6);
+  max-width: 80rem;
+}
+
+.formulario-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  grid-column: 1;
+  min-width: 0;
+}
+
+.formulario-mapa {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.con-mapa .restaurantes-mapa {
+  height: 32.5rem;
+}
+
+.estado-exito {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  color: var(--color-exito);
+  font-weight: 700;
+}
+
+.restaurantes-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
 }
 
 .restaurantes-acciones {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.restaurantes select,
-.restaurantes input[type='time'] {
-  padding: 0.5rem;
-  border: 1px solid #767676;
-  border-radius: 0.5rem;
-  font: inherit;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-3);
 }
 
 .restaurantes-dia {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--espacio-3);
+  min-width: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
 }
 
 .restaurantes-dia label {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--espacio-1);
 }
 
 .restaurantes-mapa {
-  height: 18rem;
+  height: min(20rem, 60vh);
+  border-radius: var(--radio);
   z-index: 0;
 }
 
-.restaurantes-filtros {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  text-align: left;
-}
-
-.restaurantes-filtros label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.restaurantes-filtros input {
-  padding: 0.5rem;
-  border: 1px solid #767676;
-  border-radius: 0.5rem;
-  font: inherit;
-}
-
-.restaurantes-filtros select {
-  width: 100%;
-}
-
-.restaurantes a.restaurantes-boton {
+.restaurantes-boton {
   display: inline-block;
-  padding: 0.625rem 1rem;
-  border-radius: 0.5rem;
+  padding: 0.625rem var(--espacio-4);
+  border-radius: var(--radio);
   background: var(--color-morado);
-  color: #fff;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.restaurantes-tipo {
+a.restaurantes-boton {
+  color: var(--color-blanco);
+}
+
+.mi-restaurante-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: start;
+  gap: var(--espacio-5);
+}
+
+/* Catálogo */
+.catalogo-encabezado {
+  padding: var(--espacio-4) var(--margen-pagina) var(--espacio-5);
+  border-bottom: 1px solid var(--color-borde);
+  background: var(--color-blanco);
+}
+
+.catalogo-tipos {
+  display: grid;
+  grid-auto-columns: minmax(7rem, 1fr);
+  grid-auto-flow: column;
+  gap: var(--espacio-3);
+  overflow-x: auto;
+  padding: var(--espacio-1);
+}
+
+.catalogo-tipos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-2);
+  border: 2px solid var(--color-borde);
+  background: var(--color-blanco);
+  color: var(--color-texto);
+}
+
+.catalogo-tipos button[aria-pressed='true'] {
+  border-color: var(--color-morado);
+  background: var(--color-lila);
+}
+
+.catalogo-tipos img,
+.catalogo-tipos svg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.catalogo-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.catalogo-titulo label {
   display: flex;
   align-items: center;
+  gap: var(--espacio-2);
+  font-weight: 700;
+}
+
+.catalogo-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--espacio-5);
+  padding: 0;
+  list-style: none;
+}
+
+.catalogo-lista > li {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
+}
+
+.catalogo-lista .ficha-portada {
+  display: flex;
   justify-content: center;
-  gap: 0.5rem;
+  padding: var(--espacio-5);
+  background: var(--color-lila);
 }
 
-.restaurantes-abierto {
-  color: #1b6e20;
+.catalogo-lista .ficha-portada img {
+  width: 8rem;
+  height: 8rem;
 }
 
-.restaurantes-cerrado {
-  color: #b3261e;
+.catalogo-lista .ficha-estado {
+  position: absolute;
+  top: var(--espacio-4);
+  left: var(--espacio-4);
+}
+
+.catalogo-lista .ficha-cuerpo {
+  padding: var(--espacio-4) var(--espacio-5);
+}
+
+/* Toda la tarjeta abre el menú */
+.catalogo-lista h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ficha-estado,
+.producto-etiqueta {
+  padding: var(--espacio-1) var(--espacio-4);
+  border-radius: 999px;
+  background: var(--color-morado);
+  color: var(--color-blanco);
+  font-size: 0.875rem;
+}
+
+.ficha-cerrada .ficha-estado,
+.producto-etiqueta {
+  background: var(--color-gris);
+}
+
+.ficha-cerrada .ficha-portada {
+  background: var(--color-gris-fondo);
+}
+
+.ficha-cerrada .ficha-portada img {
+  opacity: 0.55;
+}
+
+.ficha-cuerpo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ficha-cuerpo h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.ficha-cuerpo h3 a {
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.ficha-cuerpo p {
+  margin: var(--espacio-2) 0 0;
+}
+
+.ficha-suave {
+  color: var(--color-suave);
+}
+
+.ficha-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-4);
+}
+
+/* Menú de un restaurante */
+.restaurante-volver {
+  display: block;
+  padding: var(--espacio-4) var(--margen-pagina) 0;
+  background: var(--color-blanco);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.restaurante-encabezado {
+  padding: var(--espacio-4) var(--margen-pagina) 0;
+  border-bottom: 1px solid var(--color-borde);
+  background: var(--color-blanco);
+}
+
+.restaurante-encabezado .ficha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-5);
+  padding-bottom: var(--espacio-4);
+}
+
+.restaurante-encabezado .ficha-portada {
+  flex: none;
+  padding: var(--espacio-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-lila);
+}
+
+.restaurante-encabezado .ficha-portada img {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+}
+
+.restaurante-encabezado h1 {
+  margin: 0 0 var(--espacio-2);
+}
+
+.restaurante-encabezado .ficha-estado {
+  display: inline-block;
+  margin-right: var(--espacio-4);
+}
+
+.restaurante-encabezado .ficha-cuerpo p {
+  display: inline-block;
+  margin: var(--espacio-1) var(--espacio-4) 0 0;
+}
+
+.restaurante-encabezado .ficha-cuerpo p.ficha-valores {
+  display: inline-flex;
+}
+
+.restaurante-pestanas {
+  display: flex;
+  gap: var(--espacio-2);
+  overflow-x: auto;
+}
+
+.restaurante-pestanas button {
+  flex: none;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--color-texto);
+}
+
+.restaurante-pestanas button[aria-current='true'] {
+  border-bottom-color: var(--color-morado);
+  color: var(--color-morado-oscuro);
+}
+
+.restaurante-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: start;
+  gap: var(--espacio-6);
+}
+
+.productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: var(--espacio-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* El formulario no forma caja: su botón queda al lado de los datos y lo demás debajo */
+.productos > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  column-gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
+  overflow-wrap: anywhere;
+}
+
+.productos > li.producto-agotado {
+  background: var(--color-gris-fondo);
+}
+
+.productos .producto-datos h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.productos .producto-datos p {
+  margin: var(--espacio-2) 0 0;
+}
+
+.pagina .productos form {
+  display: contents;
+}
+
+.productos form > * {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.productos form > .producto-agregar {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.productos form > .nota {
+  justify-self: stretch;
+  margin-top: var(--espacio-2);
+}
+
+.producto-agregar-mas {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .pagina form.con-mapa {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .formulario-mapa {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .con-mapa .restaurantes-mapa {
+    height: min(20rem, 60vh);
+  }
+
+  .mi-restaurante-columnas,
+  .restaurante-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Deja ver el último producto por encima de la barra del carrito */
+  .restaurante-columnas.pagina {
+    padding-bottom: 7rem;
+  }
+
+  .catalogo-encabezado {
+    border-bottom: 0;
+    background: none;
+  }
+
+  .catalogo-tipos {
+    grid-auto-columns: 7rem;
+  }
+
+  .producto-agregar-texto {
+    display: none;
+  }
+
+  .producto-agregar-mas {
+    display: inline;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .productos form > .producto-agregar {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .catalogo-lista {
+    gap: var(--espacio-3);
+  }
+
+  .catalogo-lista .ficha {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espacio-4);
+    padding: var(--espacio-4);
+  }
+
+  .catalogo-lista .ficha-portada {
+    flex: none;
+    padding: var(--espacio-3);
+    border-radius: var(--radio);
+  }
+
+  .catalogo-lista .ficha-portada img {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .catalogo-lista .ficha-cuerpo {
+    padding: 0;
+  }
+
+  .catalogo-lista .ficha-estado {
+    position: static;
+    display: inline-block;
+    margin-top: var(--espacio-2);
+  }
+
+  .restaurante-encabezado .ficha-portada {
+    display: none;
+  }
 }

@@ -1,123 +1,56 @@
+/* Ingreso, registro, contraseña y cuenta: una tarjeta centrada */
 .acceso {
-  box-sizing: border-box;
-  max-width: 24rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  width: min(100% - 2rem, 30rem);
+  margin: var(--espacio-6) auto;
+  padding: var(--espacio-6) var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
   text-align: center;
 }
 
 .acceso h1 {
-  color: var(--color-morado);
+  font-size: 1.75rem;
 }
 
-.acceso a {
-  color: var(--color-morado);
+/* El resto de pantallas: todo el ancho */
+.pagina {
+  width: 100%;
+  padding: var(--espacio-5) var(--margen-pagina) var(--espacio-6);
+  overflow-wrap: anywhere;
 }
 
-.acceso form {
+.acceso form,
+.pagina form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
   text-align: left;
 }
 
 .acceso-campo {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-}
-
-.acceso-campo input {
-  padding: 0.625rem;
-  border: 1px solid #767676;
-  border-radius: 0.5rem;
-  font: inherit;
-}
-
-.acceso-campo input[aria-invalid='true'] {
-  border-color: #b3261e;
+  gap: var(--espacio-1);
 }
 
 .acceso-error {
   margin: 0;
-  color: #b3261e;
+  color: var(--color-error);
 }
 
 .acceso-aviso {
-  padding: 0.75rem;
-  border-radius: 0.5rem;
+  padding: var(--espacio-3);
+  border-radius: var(--radio);
   background: var(--color-amarillo);
   text-align: center;
 }
 
-.acceso button,
-.acceso-encabezado button {
-  padding: 0.625rem 1rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: var(--color-morado);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.acceso button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.acceso-encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 2px solid var(--color-amarillo);
-}
-
-.acceso-encabezado span {
-  overflow-wrap: anywhere;
-}
-
-.acceso-menu {
-  position: relative;
-}
-
-.acceso-encabezado .acceso-menu-boton {
-  display: flex;
-  padding: 0.625rem;
-}
-
-.acceso-encabezado nav {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  /* Por encima de los mapas */
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 12rem;
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 0.5rem;
-  background: #fff;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
-}
-
-.acceso-encabezado a {
-  padding: 0.625rem 1rem;
-  border-radius: 0.5rem;
-  color: var(--color-morado);
-  text-decoration: none;
-}
-
-.acceso-encabezado a:hover {
-  background: #f3eefc;
-}
-
 .acceso form + form {
-  margin-top: 2rem;
+  margin-top: var(--espacio-6);
 }
 
 .acceso-datos {

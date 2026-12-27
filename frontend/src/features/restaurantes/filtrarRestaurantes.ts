@@ -7,11 +7,13 @@ export function filtrarRestaurantes(
   restaurantes: CatalogoResponse[],
   busqueda: string,
   tipo: TipoComida | null,
+  soloAbiertos: boolean,
 ): CatalogoResponse[] {
   const buscado = normalizar(busqueda)
   return restaurantes.filter(
     (restaurante) =>
       (tipo === null || restaurante.tipoComida === tipo) &&
+      (!soloAbiertos || restaurante.abierto) &&
       [restaurante.nombre, TIPO_COMIDA[restaurante.tipoComida].nombre].some((campo) =>
         normalizar(campo).includes(buscado),
       ),

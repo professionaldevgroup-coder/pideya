@@ -14,3 +14,10 @@ const KM = new Intl.NumberFormat('es-CO', { style: 'unit', unit: 'kilometer', ma
 export function enKilometros(valor: number): string {
   return KM.format(valor)
 }
+
+const FECHA_HORA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+
+/** La API ya entrega la hora de Bogotá, sin zona. */
+export function enFecha(fechaHora: string): string {
+  return FECHA_HORA.format(new Date(fechaHora))
+}
