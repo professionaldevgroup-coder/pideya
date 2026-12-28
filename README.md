@@ -10,6 +10,7 @@ Aplicación web de domicilios de comida, creada como proyecto base para la elect
 - [Funcionalidades principales](#funcionalidades-principales)
 - [Stack tecnológico](#stack-tecnológico)
 - [Instalación](#instalación)
+- [Manual de uso](#manual-de-uso)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Diseño visual](#diseño-visual)
 - [Arquitectura](#arquitectura)
@@ -149,6 +150,195 @@ El pago es simulado: la tarjeta decide el resultado. Sirven cualquier titular, u
  
 Usa `backend\mvnw.cmd` en lugar de `./backend/mvnw`.
  
+## Manual de uso
+
+Recorrido por la aplicación según el rol, con capturas de una instalación local. También está disponible [en PDF](docs/manual/manual.pdf). Despliega cada parte para verla.
+
+<details>
+<summary><b>Primeros pasos</b></summary>
+
+### Ingresar
+
+Abre `http://localhost:5173`, escribe tu correo y tu contraseña y pulsa **Ingresar**. Cada rol llega a su propia pantalla. La sesión expira después de 2 horas sin actividad.
+
+![Inicio de sesión](docs/manual/img/01-ingresar.png)
+
+### Crear una cuenta de cliente
+
+En la pantalla de ingreso pulsa **Regístrate**. Escribe tu nombre, tu correo y una contraseña de 8 a 72 caracteres. Las cuentas de restaurante las crea el administrador.
+
+![Registro de un cliente](docs/manual/img/02-registro.png)
+
+### Recuperar la contraseña
+
+Pulsa **¿Olvidaste tu contraseña?**, escribe tu correo y pide el enlace. El enlace dura 30 minutos. El correo es simulado: en una instalación local, el mensaje queda en la carpeta `correos/`.
+
+![Recuperación de la contraseña](docs/manual/img/03-recuperar.png)
+
+</details>
+
+<details>
+<summary><b>Cliente</b></summary>
+
+### 1. Guardar tu dirección
+
+En **Mis direcciones** ves las direcciones guardadas. La marcada como principal se usa primero.
+
+![Mis direcciones](docs/manual/img/05-direcciones.png)
+
+### 2. Agregar una dirección
+
+Pulsa **Agregar dirección**, escribe el nombre y la dirección y pulsa **Ubicar en el mapa**. Si el punto no es exacto, toca el lugar correcto. Después confirma el punto y guarda. El punto del mapa es el que vale, no el texto.
+
+![Confirmación del punto de entrega](docs/manual/img/06-nueva-direccion.png)
+
+### 3. Elegir un restaurante
+
+En **Restaurantes** aparecen los que llegan a tu dirección, con su distancia, costo de envío y pedido mínimo. Puedes buscar por nombre, filtrar por tipo de comida o calificación y ver solo los abiertos.
+
+![Catálogo de restaurantes](docs/manual/img/04-catalogo.png)
+
+### 4. Armar el carrito
+
+Pulsa **Agregar** en cada producto; puedes añadir una nota. El carrito solo admite productos de un restaurante y se conserva aunque cierres el navegador.
+
+![Menú del restaurante y carrito](docs/manual/img/07-menu-y-carrito.png)
+
+### 5. Revisar el resumen
+
+Comprueba el subtotal, el envío, el descuento, el total y el tiempo estimado. Si tienes un cupón, escríbelo y pulsa **Aplicar cupón**; si no se puede usar, verás el motivo. Luego pulsa **Continuar al pago**.
+
+![Resumen con un cupón aplicado](docs/manual/img/08-resumen.png)
+
+### 6. Pagar
+
+El pago es simulado: nunca uses una tarjeta real. Si el pago se rechaza, puedes reintentarlo sin perder el carrito.
+
+| Número | Resultado |
+| --- | --- |
+| 4000 0000 0000 0002 | La rechaza el banco |
+| 4000 0000 0000 9995 | Sin fondos |
+| 4000 0000 0000 0408 | La pasarela no responde |
+| Otro número de 16 dígitos | Aprobada |
+
+![Datos de la tarjeta de prueba](docs/manual/img/09-pago.png)
+
+### 7. Ver el comprobante
+
+Con el pago aprobado ves el comprobante y el historial de estados. Puedes cancelar mientras el restaurante no haya empezado a preparar; si ya pagaste, se reembolsa el total.
+
+![Comprobante del pedido](docs/manual/img/10-comprobante.png)
+
+### 8. Seguir el domicilio
+
+Cuando el restaurante despacha, la moto avanza por el mapa y se muestra el tiempo que falta. Si recargas la página, la moto sigue donde iba. Si el mapa no está disponible, el estado se sigue viendo en texto.
+
+![La moto en camino](docs/manual/img/11-seguimiento.png)
+
+### 9. Calificar
+
+Con el pedido entregado, elige de 1 a 5 estrellas y, si quieres, escribe un comentario. Solo se califica una vez.
+
+![Calificación del pedido](docs/manual/img/12-calificar.png)
+
+### Consultar y repetir pedidos
+
+En **Mis pedidos** está el historial. Desde un pedido entregado o cancelado puedes usar **Repetir pedido**, que toma los precios actuales.
+
+![Historial de pedidos](docs/manual/img/13-mis-pedidos.png)
+
+### Notificaciones
+
+La campana muestra cuántos avisos tienes sin leer. Recibes uno cada vez que tu pedido cambia de estado.
+
+![Avisos del cliente](docs/manual/img/14-notificaciones.png)
+
+### Mi cuenta
+
+Cambia tu nombre o tu contraseña.
+
+![Perfil](docs/manual/img/15-mi-cuenta.png)
+
+</details>
+
+<details>
+<summary><b>Restaurante</b></summary>
+
+### Mi restaurante: menú y horario
+
+Crea categorías y productos, edítalos y márcalos como agotados o disponibles. Define el horario de cada día; puede cerrar al día siguiente.
+
+![Menú y horario](docs/manual/img/20-mi-restaurante.png)
+
+### Atender los pedidos
+
+En **Pedidos** están los que faltan por atender y los terminados. La lista se actualiza sola. Tienes 5 minutos desde el pago para aceptar o rechazar; después el pedido se cancela y se reembolsa.
+
+![Pedidos del restaurante](docs/manual/img/21-pedidos-restaurante.png)
+
+### Avanzar un pedido
+
+El orden es **Aceptar**, **Empezar a preparar** y **Despachar**. Para rechazar hay que escribir el motivo. Al despachar sale la moto y el pedido queda entregado cuando llega.
+
+![Detalle de un pedido pagado](docs/manual/img/22-pedido-detalle.png)
+
+</details>
+
+<details>
+<summary><b>Administrador</b></summary>
+
+### Restaurantes
+
+Lista, edita, activa y suspende restaurantes. Un restaurante suspendido no recibe pedidos nuevos, pero termina los que ya tiene.
+
+![Administración de restaurantes](docs/manual/img/30-restaurantes.png)
+
+### Registrar un restaurante
+
+Pulsa **Registrar restaurante**, completa sus datos, marca la ubicación y crea la cuenta de acceso. Queda suspendido; para activarlo necesita ubicación, horario y un producto disponible.
+
+![Registro de un restaurante](docs/manual/img/31-registrar-restaurante.png)
+
+### Tarifas de envío
+
+Define la tarifa base, los kilómetros que cubre, el valor de cada kilómetro adicional o fracción y la cobertura máxima.
+
+![Tarifas y cobertura](docs/manual/img/32-tarifas.png)
+
+### Cupones
+
+Crea, edita, activa y desactiva cupones de porcentaje, valor fijo o envío gratis, con vigencia, compra mínima y límite de usos.
+
+![Cupones](docs/manual/img/33-cupones.png)
+
+### Buscar usuarios
+
+En **Usuarios** busca por nombre o correo, sin importar tildes ni mayúsculas, y filtra por rol y estado. Se muestran de 10 en 10.
+
+![Lista de usuarios](docs/manual/img/34-usuarios.png)
+
+### Bloquear y desbloquear
+
+Pulsa **Bloquear** y confirma. Las sesiones abiertas del usuario se cierran en su siguiente petición. Con **Desbloquear** puede volver a entrar. Las cuentas de administrador no se pueden bloquear.
+
+![Un cliente bloqueado](docs/manual/img/35-usuario-bloqueado.png)
+
+![Lo que ve el usuario bloqueado al ingresar su contraseña correcta](docs/manual/img/16-cuenta-bloqueada.png)
+
+### Restaurantes con pedidos sin terminar
+
+No se puede bloquear un restaurante con pedidos pagados, aceptados o en preparación. Suspéndelo primero para que los termine. Los pedidos en camino no lo impiden.
+
+![Bloqueo rechazado](docs/manual/img/36-bloqueo-rechazado.png)
+
+### Reportes
+
+Elige las fechas y, si quieres, un restaurante. Sin fechas se muestran los últimos 30 días. Cada pedido cuenta el día en que se pagó, en hora de Bogotá. **Ventas** es el total de los pedidos no cancelados.
+
+![Reporte de un restaurante](docs/manual/img/37-reportes.png)
+
+</details>
+
 ## Estructura del repositorio
  
 PideYa es un monorepo: todo el sistema está en este repositorio.
@@ -160,7 +350,7 @@ pideya/
 ├── tests/               # Pruebas del sistema completo, a cargo de los estudiantes
 │   ├── e2e/             # Flujos completos del usuario en el navegador, con Playwright
 │   └── load/            # Rendimiento y concurrencia con muchos usuarios, con k6
-├── docs/                # Documentación: funcionalidades, diagramas y decisiones de diseño
+├── docs/                # Documentación: funcionalidades, diagramas, decisiones de diseño y manual de usuario
 ├── .env.example         # Plantilla de variables de entorno, sin claves reales
 ├── .gitignore           # Archivos que no se suben al repositorio
 ├── CLAUDE.md            # Contexto y convenciones para el agente de desarrollo
