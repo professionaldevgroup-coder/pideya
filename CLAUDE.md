@@ -47,6 +47,7 @@ Módulos: `acceso`, `direcciones`, `restaurantes`, `carrito`, `tarifas`, `pagos`
 - `service` no conoce HTTP ni las clases de `adapter`.
 - `domain` no depende de otras capas.
 - Un módulo usa el `service` de otro módulo, nunca su `repository`.
+- Excepción: `ReporteRepository`, de `administracion`, lee pedidos y reembolsos en una sola consulta agregada. No escribe.
  
 Interfaces, solo en estos casos:
 - **Repositorios:** extienden `JpaRepository`. No crees un `Impl` ni otra interfaz encima.
@@ -134,6 +135,29 @@ Cada cambio se guarda con fecha y hora. Cancelar un pedido ya pagado genera reem
  
 **Calificaciones**
 - De 1 a 5, una sola vez por pedido y solo si fue entregado.
+- El comentario es opcional. El promedio y los comentarios se ven en el catálogo y en el restaurante.
+
+**Restaurantes**
+- El administrador los registra suspendidos y los activa cuando tienen ubicación, horario y un producto disponible.
+- Un restaurante suspendido no aparece en el catálogo ni recibe pedidos nuevos, pero termina los que ya tiene.
+
+**Pedidos y avisos**
+- El cliente consulta su historial y puede repetir un pedido entregado o cancelado.
+- Cada cambio de estado avisa dentro de la aplicación al cliente y, cuando le afecta, al restaurante.
+
+**Usuarios bloqueados**
+- El administrador bloquea cuentas de cliente y de restaurante, nunca de administrador.
+- Las sesiones abiertas se cierran en la siguiente petición, incluido el seguimiento, y no vuelven al desbloquear.
+- Solo con la contraseña correcta se informa que la cuenta está bloqueada. Recuperar la contraseña no la desbloquea.
+- Los pedidos en curso de un cliente bloqueado siguen hasta terminar.
+- No se bloquea un restaurante con pedidos pagados, aceptados o en preparación (409). Los que van en camino no lo impiden.
+- Un restaurante bloqueado no aparece ni recibe pagos. Al desbloquear conserva su estado, activo o suspendido.
+- Candados en este orden: pedido, cupón y usuario del restaurante. El pago toma el último compartido (`FOR SHARE`) y el bloqueo de la cuenta, exclusivo: solo uno de los dos se aplica.
+
+**Reportes**
+- Una fila por restaurante y los totales. Días de Bogotá, ambos completos; por defecto, los últimos 30.
+- Cada pedido cuenta el día en que se pagó; los nunca pagados no cuentan.
+- Ventas es el total de los no cancelados. Se calculan con consultas agregadas en la base.
  
 ### Valores configurables
 No los escribas fijos en el código. El administrador cambia las tarifas y la cobertura; los demás se configuran con variables de entorno. Estos son sus valores iniciales:

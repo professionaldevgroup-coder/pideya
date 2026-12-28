@@ -27,6 +27,8 @@ public class Usuario {
 
 	private int versionContrasena;
 
+	private boolean bloqueado;
+
 	protected Usuario() {
 	}
 
@@ -44,6 +46,22 @@ public class Usuario {
 	public void cambiarContrasena(String contrasenaHash) {
 		this.contrasenaHash = contrasenaHash;
 		this.versionContrasena++;
+	}
+
+	/** Sube la versión para cerrar las sesiones abiertas, que así siguen cerradas al desbloquear. */
+	public void bloquear() {
+		if (!bloqueado) {
+			bloqueado = true;
+			versionContrasena++;
+		}
+	}
+
+	public void desbloquear() {
+		bloqueado = false;
+	}
+
+	public boolean isBloqueado() {
+		return bloqueado;
 	}
 
 	public int getVersionContrasena() {

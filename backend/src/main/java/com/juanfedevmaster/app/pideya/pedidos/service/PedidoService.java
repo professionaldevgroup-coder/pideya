@@ -24,6 +24,7 @@ import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResumenResponse;
 import com.juanfedevmaster.app.pideya.pedidos.repository.PedidoRepository;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.PuntoDto;
+import com.juanfedevmaster.app.pideya.restaurantes.service.RestauranteService;
 import com.juanfedevmaster.app.pideya.tarifas.service.CuponService;
 import java.time.Clock;
 import java.time.Instant;
@@ -62,9 +63,12 @@ public class PedidoService {
 
 	private final AvisoPedidoService avisoPedidoService;
 
+	private final RestauranteService restauranteService;
+
 	public PedidoService(PedidoRepository pedidoRepository, PagoService pagoService, CuponService cuponService,
 			CarritoService carritoService, CancelacionService cancelacionService, Clock reloj,
-			AvisoPedidoService avisoPedidoService) {
+			AvisoPedidoService avisoPedidoService, RestauranteService restauranteService) {
+		this.restauranteService = restauranteService;
 		this.pedidoRepository = pedidoRepository;
 		this.pagoService = pagoService;
 		this.cuponService = cuponService;
@@ -138,7 +142,8 @@ public class PedidoService {
 	/**
 	 * Cobra una sola vez, y solo si el pedido es igual al que se acaba de calcular. El intento queda en la respuesta
 	 * aunque no se apruebe: lanzar una excepción aquí lo borraría con la transacción.
-	 * Los bloqueos van siempre en el mismo orden: primero el pedido y después el cupón.
+	 * Los bloqueos van siempre en el mismo orden: primero el pedido, después el cupón
+	 * y por último la cuenta del restaurante.
 	 */
 	public PedidoResponse cobrar(Long usuarioId, Long id, ContenidoPedido contenido, List<LineaPedido> lineas,
 			TarjetaDto tarjeta) {
@@ -154,6 +159,7 @@ public class PedidoService {
 		if (cuponId != null) {
 			cuponService.bloquearParaPagar(cuponId, usuarioId, contenido.subtotal());
 		}
+		restauranteService.retenerParaCobrar(contenido.restauranteId());
 		if (pagoService.cobrar(id, contenido.total(), tarjeta).resultado() == ResultadoPago.APROBADO) {
 			pedido.pagar(ahora());
 			avisoPedidoService.avisar(pedido);
@@ -180,6 +186,13 @@ public class PedidoService {
 		}
 		cancelacionService.cancelar(pedido, ResponsableCancelacion.CLIENTE, null);
 		return respuesta(pedido);
+	}
+
+	/** Los pagados que el restaurante todavía no ha despachado. */
+	@Transactional(readOnly = true)
+	public long contarPorDespachar(Long restauranteId) {
+		return pedidoRepository.countByContenidoRestauranteIdAndEstadoIn(restauranteId,
+				List.of(EstadoPedido.PAGADO, EstadoPedido.ACEPTADO, EstadoPedido.EN_PREPARACION));
 	}
 
 	/** Sin fracciones menores al milisegundo: la base las recorta y la hora cambiaría al consultar de nuevo. */

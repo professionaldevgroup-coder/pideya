@@ -1,0 +1,7 @@
+package com.juanfedevmaster.app.pideya.administracion.dto;
+
+import java.math.BigDecimal;
+
+public record CifrasDto(long pedidos, BigDecimal ventas, long cancelaciones, BigDecimal reembolsado,
+		long canceladosPorCliente, long canceladosPorRestaurante, long canceladosPorTiempo) {
+}

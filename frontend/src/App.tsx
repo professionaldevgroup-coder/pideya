@@ -9,6 +9,8 @@ import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
 import Layout from './compartido/Layout.tsx'
+import ReportesPage from './features/administracion/ReportesPage.tsx'
+import UsuariosPage from './features/administracion/UsuariosPage.tsx'
 import CarritoPage from './features/carrito/CarritoPage.tsx'
 import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
@@ -85,6 +87,14 @@ function RutasConSesion() {
           <Route
             path="/administracion/cupones"
             element={<RutaProtegida rol="ADMINISTRADOR"><CuponesPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/usuarios"
+            element={<RutaProtegida rol="ADMINISTRADOR"><UsuariosPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/reportes"
+            element={<RutaProtegida rol="ADMINISTRADOR"><ReportesPage /></RutaProtegida>}
           />
           <Route path="*" element={<Navigate to="/ingresar" replace />} />
         </Route>

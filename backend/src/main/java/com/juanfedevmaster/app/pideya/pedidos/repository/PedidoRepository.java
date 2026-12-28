@@ -21,6 +21,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	Optional<Pedido> findByIdAndUsuarioId(Long id, Long usuarioId);
 
+	long countByContenidoRestauranteIdAndEstadoIn(Long restauranteId, Collection<EstadoPedido> estados);
+
 	/** Otra petición sobre el mismo pedido espera hasta que termine esta transacción. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Pedido> findConBloqueoByIdAndUsuarioId(Long id, Long usuarioId);
