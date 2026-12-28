@@ -9,13 +9,23 @@ import { ClienteContext } from './clienteContext.ts'
 
 /** Datos del cliente que comparten la cabecera y las pantallas. Se descartan al cerrar sesión. */
 function ClienteProvider({ children }: { children: ReactNode }) {
-  const { terminarSiSinSesion } = useSesion()
+  const { usuario, terminarSiSinSesion } = useSesion()
   const { pathname } = useLocation()
   const direcciones = useDatos(listarDirecciones)
   const [carrito, setCarrito] = useState<CarritoResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const ultima = useRef<Promise<CarritoResponse> | null>(null)
+  // Se guarda en la pestaña para conservarla al recargar la página
+  const clave = `direccion:${usuario?.correo}`
+  const [elegida, setElegida] = useState(() => Number(sessionStorage.getItem(clave)))
+  // La principal llega de primera
+  const direccion = direcciones.datos?.find((d) => d.id === elegida) ?? direcciones.datos?.[0]
+
+  function elegirDireccion(id: number) {
+    sessionStorage.setItem(clave, String(id))
+    setElegida(id)
+  }
 
   /** Si mientras tanto salió otra consulta, se espera esa: una respuesta vieja no pisa una nueva. */
   async function aplicar(consulta: Promise<CarritoResponse>): Promise<void> {
@@ -53,6 +63,8 @@ function ClienteProvider({ children }: { children: ReactNode }) {
   return (
     <ClienteContext value={{
       direcciones,
+      direccion,
+      elegirDireccion,
       carrito: { datos: carrito, error, recargar: recargarCarrito },
       busqueda,
       setBusqueda,

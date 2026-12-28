@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ErrorApi, esObjeto } from '../../api/http.ts'
 import { useCliente } from '../../compartido/clienteContext.ts'
 import { useEnvio } from '../acceso/useEnvio.ts'
@@ -12,11 +12,8 @@ import { consultarResumen, type ResumenResponse } from './resumenApi.ts'
 import './carrito.css'
 
 function ResumenPage() {
-  const [parametros, setParametros] = useSearchParams()
   const aviso = leerAviso(useLocation().state)
-  const { datos: direcciones, error, recargar } = useCliente().direcciones
-  // La principal llega de primera
-  const direccion = direcciones?.find((d) => String(d.id) === parametros.get('direccion')) ?? direcciones?.[0]
+  const { direcciones: { datos: direcciones, error, recargar }, direccion, elegirDireccion } = useCliente()
 
   return (
     <main className="pagina resumen-pagina">
@@ -40,7 +37,7 @@ function ResumenPage() {
           <label className="resumen-direccion">
             Entregar en
             <select value={direccion.id}
-              onChange={(e) => setParametros({ direccion: e.target.value }, { replace: true })}>
+              onChange={(e) => elegirDireccion(Number(e.target.value))}>
               {direcciones.map((d) => <option key={d.id} value={d.id}>{d.nombre}: {d.direccion}</option>)}
             </select>
           </label>
@@ -69,12 +66,11 @@ function Resumen({ direccion }: { direccion: DireccionResponse }) {
     return (
       <>
         <p>Tu carrito está vacío.</p>
-        <Link to={`/cliente?direccion=${direccion.id}`}>Ver restaurantes</Link>
+        <Link to="/cliente">Ver restaurantes</Link>
       </>
     )
   }
   const { carrito, impedimentos } = resumen
-  const enlaceCarrito = `/cliente/carrito?direccion=${direccion.id}`
 
   return (
     <>
@@ -83,7 +79,7 @@ function Resumen({ direccion }: { direccion: DireccionResponse }) {
         <div className="resumen-impedimentos">
           <p><strong>Antes de pedir, revisa esto:</strong></p>
           <ul>{impedimentos.map((impedimento) => <li key={impedimento}>{impedimento}.</li>)}</ul>
-          <Link to={enlaceCarrito}>Corregir en el carrito</Link>
+          <Link to="/cliente/carrito">Corregir en el carrito</Link>
         </div>
       )}
       <div className="carrito-columnas">
@@ -100,7 +96,7 @@ function Resumen({ direccion }: { direccion: DireccionResponse }) {
               </li>
             ))}
           </ul>
-          <Link to={enlaceCarrito}>Editar carrito</Link>
+          <Link to="/cliente/carrito">Editar carrito</Link>
         </section>
         <div className="carrito-resumen">
           <Costos resumen={resumen} />

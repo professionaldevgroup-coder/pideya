@@ -3,6 +3,7 @@ package com.juanfedevmaster.app.pideya.pedidos.repository;
 import com.juanfedevmaster.app.pideya.pedidos.domain.EstadoPedido;
 import com.juanfedevmaster.app.pideya.pedidos.domain.Pedido;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoEnCaminoDto;
+import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoFilaDto;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -10,6 +11,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +20,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	Optional<Pedido> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+	long countByContenidoRestauranteIdAndEstadoIn(Long restauranteId, Collection<EstadoPedido> estados);
 
 	/** Otra petición sobre el mismo pedido espera hasta que termine esta transacción. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -32,6 +37,16 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Pedido> findConBloqueoByIdAndContenidoRestauranteId(Long id, Long restauranteId);
+
+	/** Primero los que no han terminado; en cada grupo, del creado más recientemente al más antiguo. */
+	@Query(value = """
+			SELECT new com.juanfedevmaster.app.pideya.pedidos.dto.PedidoFilaDto(
+				p.id, p.estado, p.contenido.restauranteNombre, creacion.fecha, p.contenido.total)
+			FROM Pedido p JOIN p.cambiosEstado creacion
+			WHERE p.usuarioId = :usuarioId AND creacion.estado = CREADO
+			ORDER BY CASE WHEN p.estado IN (ENTREGADO, CANCELADO) THEN 1 ELSE 0 END, creacion.fecha DESC, p.id DESC""",
+			countQuery = "SELECT COUNT(p) FROM Pedido p WHERE p.usuarioId = :usuarioId")
+	Page<PedidoFilaDto> delCliente(Long usuarioId, Pageable pagina);
 
 	/** Solo los que se pagaron alguna vez, del pago más antiguo al más reciente. */
 	@Query("""

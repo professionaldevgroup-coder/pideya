@@ -62,7 +62,7 @@ Ofrecer una aplicación realista sobre la cual practicar técnicas de pruebas de
 | Pedidos | Aceptación, rechazo, avance de estados, cancelación e historial |
 | Seguimiento | Moto en el mapa, tiempo restante y entrega automática |
 | Notificaciones y calificaciones | Avisos dentro de la aplicación, puntaje y comentarios |
-| Administración | Restaurantes, usuarios, cupones, tarifas y reportes |
+| Administración | Alta, edición y suspensión de restaurantes; consulta, bloqueo y desbloqueo de usuarios; cupones, tarifas y reportes de pedidos, ventas y cancelaciones |
  
 ## Stack tecnológico
  
@@ -161,8 +161,6 @@ pideya/
 │   ├── e2e/             # Flujos completos del usuario en el navegador, con Playwright
 │   └── load/            # Rendimiento y concurrencia con muchos usuarios, con k6
 ├── docs/                # Documentación: funcionalidades, diagramas y decisiones de diseño
-├── .github/             # Configuración propia de GitHub
-│   └── workflows/       # Integración continua: compila el proyecto en cada cambio
 ├── .env.example         # Plantilla de variables de entorno, sin claves reales
 ├── .gitignore           # Archivos que no se suben al repositorio
 ├── CLAUDE.md            # Contexto y convenciones para el agente de desarrollo
@@ -186,7 +184,7 @@ com.juanfedevmaster.app.pideya
 ├── seguimiento/         # Simulación de la entrega
 ├── notificaciones/
 ├── calificaciones/
-└── administracion/      # Usuarios, configuración y reportes
+└── administracion/      # Bloqueo de usuarios y reportes
 ```
  
 Cada módulo usa solo las capas que necesita:
@@ -398,6 +396,21 @@ Depende de la distancia de la ruta, no de la línea recta, y la distancia no se 
 - Al pagar se validan otra vez el precio, la disponibilidad, el horario y el pedido mínimo.
 - Se califica de 1 a 5, una sola vez por pedido y solo si fue entregado.
  
+### Usuarios bloqueados
+
+- El administrador bloquea cuentas de cliente y de restaurante, nunca de administrador.
+- Las sesiones abiertas se cierran en su siguiente petición, incluido un seguimiento en curso, y no vuelven al desbloquear.
+- Con la contraseña correcta, el usuario ve que su cuenta está bloqueada; con una incorrecta, el error de siempre. Recuperar la contraseña no la desbloquea.
+- Los pedidos en curso de un cliente bloqueado siguen hasta terminar.
+- No se puede bloquear un restaurante con pedidos pagados, aceptados o en preparación: primero se suspende para que los termine. Los pedidos en camino no lo impiden.
+- Un restaurante bloqueado no aparece en el catálogo ni recibe pagos. Al desbloquearlo queda como estaba, activo o suspendido.
+
+### Reportes
+
+- Muestran una fila por restaurante y los totales de un rango de fechas de Bogotá, ambas incluidas. Por defecto, los últimos 30 días.
+- Cada pedido cuenta el día en que se pagó. Los que nunca se pagaron no cuentan.
+- Pedidos son todos los pagados; ventas, el total de los no cancelados; cancelaciones, su cantidad, el valor reembolsado y quién canceló.
+
 ## Estrategia de pruebas
  
 La aplicación se entrega **sin pruebas automatizadas**: crearlas es el trabajo de los estudiantes. Esta es una guía de los tipos de prueba y las herramientas sugeridas.

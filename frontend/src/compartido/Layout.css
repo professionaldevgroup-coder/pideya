@@ -37,7 +37,7 @@
 
 .cabecera-direccion {
   /* Toma el espacio libre antes que la búsqueda, hasta 360 px */
-  flex: 100 1 10rem;
+  flex: 100 1 8rem;
   max-width: 22.5rem;
   background: var(--color-morado-oscuro);
 }
@@ -58,7 +58,7 @@
 }
 
 .cabecera-busqueda {
-  flex: 1 1 13rem;
+  flex: 1 1 8rem;
   background: var(--color-blanco);
   color: var(--color-morado);
 }
@@ -87,7 +87,7 @@
 
 .cabecera-menu nav a,
 .cabecera-menu nav button {
-  padding: 0.625rem var(--espacio-3);
+  padding: 0.625rem var(--espacio-2);
   border-radius: var(--radio);
   background: none;
   color: var(--color-blanco);
@@ -174,6 +174,7 @@
     background: var(--color-lila);
   }
 
+  .cabecera-notificaciones,
   .cabecera-carrito {
     order: 2;
   }

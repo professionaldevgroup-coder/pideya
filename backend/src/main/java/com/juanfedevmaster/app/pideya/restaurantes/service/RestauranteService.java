@@ -27,9 +27,11 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -67,7 +69,7 @@ public class RestauranteService {
 	/** Siempre tienen ubicación: se exige al activar y después no se puede quitar. */
 	@Transactional(readOnly = true)
 	public List<RestauranteActivoDto> listarActivos() {
-		return restauranteRepository.findByEstadoOrderByNombre(EstadoRestaurante.ACTIVO).stream()
+		return visibles().stream()
 				.map(restaurante -> new RestauranteActivoDto(restaurante.getId(), restaurante.getNombre(),
 						new PuntoDto(restaurante.getLatitud(), restaurante.getLongitud())))
 				.toList();
@@ -75,22 +77,22 @@ public class RestauranteService {
 
 	@Transactional(readOnly = true)
 	public List<RestauranteCatalogoDto> listarParaCatalogo() {
-		return restauranteRepository.findByEstadoOrderByNombre(EstadoRestaurante.ACTIVO).stream()
+		return visibles().stream()
 				.map(this::paraCatalogo)
 				.toList();
 	}
 
-	/** Un suspendido responde como inexistente. */
+	/** Un suspendido o con la cuenta bloqueada responde como inexistente. */
 	@Transactional(readOnly = true)
 	public RestauranteCatalogoDto consultarParaCatalogo(Long id) {
 		Restaurante restaurante = buscar(id);
-		if (restaurante.getEstado() != EstadoRestaurante.ACTIVO) {
+		if (!recibePedidos(restaurante)) {
 			throw new NoEncontradoException("El restaurante no existe");
 		}
 		return paraCatalogo(restaurante);
 	}
 
-	/** También los suspendidos: el carrito sigue mostrando lo que tenía de ellos. */
+	/** También los suspendidos y bloqueados: el carrito sigue mostrando lo que tenía de ellos. */
 	@Transactional(readOnly = true)
 	public RestauranteCarritoDto consultarParaCarrito(Long id) {
 		Restaurante restaurante = buscar(id);
@@ -98,7 +100,17 @@ public class RestauranteService {
 				? new PuntoDto(restaurante.getLatitud(), restaurante.getLongitud())
 				: null;
 		return new RestauranteCarritoDto(restaurante.getId(), restaurante.getNombre(), restaurante.getPedidoMinimo(),
-				estaAbiertoAhora(restaurante), restaurante.getEstado() == EstadoRestaurante.ACTIVO, punto);
+				estaAbiertoAhora(restaurante), recibePedidos(restaurante), punto);
+	}
+
+	/** Antes de cobrar. La cuenta no se puede bloquear hasta que termine la transacción de quien llama. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void retenerParaCobrar(Long id) {
+		Restaurante restaurante = buscar(id);
+		if (!usuarioService.retenerActiva(restaurante.getUsuarioId())) {
+			throw new ConflictoException("carrito",
+					restaurante.getNombre() + " no está recibiendo pedidos. No se hizo ningún cobro.");
+		}
 	}
 
 	@Transactional(readOnly = true)
@@ -147,6 +159,11 @@ public class RestauranteService {
 		return buscarPropio(usuarioId).getId();
 	}
 
+	@Transactional(readOnly = true)
+	public Long consultarIdUsuario(Long restauranteId) {
+		return buscar(restauranteId).getUsuarioId();
+	}
+
 	public MiRestauranteResponse guardarHorario(Long usuarioId, HorarioRequest horario) {
 		Restaurante restaurante = buscarPropio(usuarioId);
 		Map<DiaSemana, Franja> franjas = new EnumMap<>(DiaSemana.class);
@@ -170,6 +187,18 @@ public class RestauranteService {
 	Restaurante buscarPropio(Long usuarioId) {
 		return restauranteRepository.findByUsuarioId(usuarioId)
 				.orElseThrow(() -> new NoEncontradoException("Todavía no tienes un restaurante registrado"));
+	}
+
+	private List<Restaurante> visibles() {
+		Set<Long> bloqueados = usuarioService.idsBloqueados();
+		return restauranteRepository.findByEstadoOrderByNombre(EstadoRestaurante.ACTIVO).stream()
+				.filter(restaurante -> !bloqueados.contains(restaurante.getUsuarioId()))
+				.toList();
+	}
+
+	private boolean recibePedidos(Restaurante restaurante) {
+		return restaurante.getEstado() == EstadoRestaurante.ACTIVO
+				&& !usuarioService.estaBloqueado(restaurante.getUsuarioId());
 	}
 
 	private Restaurante buscar(Long id) {

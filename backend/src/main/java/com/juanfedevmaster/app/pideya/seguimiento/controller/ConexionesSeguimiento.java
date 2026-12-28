@@ -1,5 +1,7 @@
 package com.juanfedevmaster.app.pideya.seguimiento.controller;
 
+import com.juanfedevmaster.app.pideya.acceso.service.UsuarioAutenticado;
+import com.juanfedevmaster.app.pideya.acceso.service.UsuarioService;
 import com.juanfedevmaster.app.pideya.pedidos.domain.EstadoPedido;
 import com.juanfedevmaster.app.pideya.pedidos.dto.RecorridoDto;
 import com.juanfedevmaster.app.pideya.seguimiento.dto.PosicionResponse;
@@ -25,32 +27,42 @@ class ConexionesSeguimiento {
 	/** No vencen: terminan con la entrega, o cuando el cliente se va. */
 	private static final long SIN_VENCIMIENTO = 0;
 
-	private final Map<SseEmitter, RecorridoDto> conexiones = new ConcurrentHashMap<>();
+	private final Map<SseEmitter, Conexion> conexiones = new ConcurrentHashMap<>();
 
 	private final SeguimientoService seguimientoService;
 
-	ConexionesSeguimiento(SeguimientoService seguimientoService) {
+	private final UsuarioService usuarioService;
+
+	ConexionesSeguimiento(SeguimientoService seguimientoService, UsuarioService usuarioService) {
+		this.usuarioService = usuarioService;
 		this.seguimientoService = seguimientoService;
 	}
 
-	SseEmitter abrir(RecorridoDto recorrido) {
+	SseEmitter abrir(UsuarioAutenticado sesion, RecorridoDto recorrido) {
 		SseEmitter conexion = new SseEmitter(SIN_VENCIMIENTO);
 		conexion.onCompletion(() -> conexiones.remove(conexion));
 		conexion.onError(causa -> conexiones.remove(conexion));
 		enviar(conexion, "inicio", seguimientoService.inicio(recorrido));
 		if (enviarPosicion(conexion, recorrido) == EstadoPedido.EN_CAMINO) {
-			conexiones.put(conexion, recorrido);
+			conexiones.put(conexion, new Conexion(sesion, recorrido));
 		}
 		return conexion;
 	}
 
 	@Scheduled(fixedDelayString = "${pideya.entrega.envio-posicion}")
 	void enviarPosiciones() {
-		conexiones.forEach((conexion, recorrido) -> {
+		conexiones.forEach((conexion, datos) -> {
 			try {
-				enviarPosicion(conexion, recorrido);
+				// La sesión se autorizó al abrir: después pudieron bloquear la cuenta
+				if (usuarioService.sigueVigente(datos.sesion())) {
+					enviarPosicion(conexion, datos.recorrido());
+				} else {
+					conexiones.remove(conexion);
+					conexion.complete();
+				}
 			} catch (RuntimeException e) {
-				LOG.error("No se pudo enviar la posición del pedido {}. Se intentará de nuevo.", recorrido.pedidoId(), e);
+				LOG.error("No se pudo enviar la posición del pedido {}. Se intentará de nuevo.",
+						datos.recorrido().pedidoId(), e);
 			}
 		});
 	}
@@ -78,6 +90,9 @@ class ConexionesSeguimiento {
 			// El cliente cerró la página o perdió la conexión
 			conexiones.remove(conexion);
 		}
+	}
+
+	private record Conexion(UsuarioAutenticado sesion, RecorridoDto recorrido) {
 	}
 
 }

@@ -1,0 +1,45 @@
+.pagina form.administracion-filtros {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: end;
+  max-width: none;
+  margin-bottom: var(--espacio-4);
+}
+
+.administracion-filtros label {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.administracion-filtros input,
+.administracion-filtros select,
+.administracion-filtros button,
+.restaurantes-lista button,
+.administracion-paginas button {
+  min-height: 2.75rem;
+}
+
+.administracion-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-4);
+  margin-top: var(--espacio-4);
+}
+
+.administracion-cifras {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espacio-1) var(--espacio-4);
+  margin: 0;
+}
+
+.administracion-cifras dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}

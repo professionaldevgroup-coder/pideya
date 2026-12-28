@@ -1,0 +1,113 @@
+.estrellas {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.estrella {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-morado);
+}
+
+.estrella.llena {
+  fill: var(--color-amarillo);
+}
+
+.pagina form.calificacion-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.calificacion-puntaje {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.calificacion-puntaje label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.calificacion-puntaje input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.calificacion-puntaje label:has(:focus-visible) {
+  outline: 3px solid var(--color-amarillo);
+}
+
+.calificacion-puntaje .estrella {
+  width: 2rem;
+  height: 2rem;
+}
+
+.calificacion-comentario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.calificacion-comentario textarea {
+  width: 100%;
+  padding: var(--espacio-3);
+  border: 1px solid #767676;
+  border-radius: var(--radio);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+.comentarios-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: 0;
+  list-style: none;
+}
+
+.comentarios-lista li {
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-grande);
+  background: var(--color-blanco);
+}
+
+.comentarios-lista p {
+  margin: var(--espacio-1) 0;
+}
+
+.comentario-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comentarios-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-4);
+}
+
+.comentarios-paginas button {
+  min-height: 2.75rem;
+}

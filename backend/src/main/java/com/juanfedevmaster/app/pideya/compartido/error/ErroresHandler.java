@@ -74,6 +74,11 @@ public class ErroresHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail cuentaBloqueada(CuentaBloqueadaException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+	}
+
+	@ExceptionHandler
 	ProblemDetail accesoNoDisponible(AuthenticationServiceException ex) {
 		logger.error("No se pudo validar el inicio de sesión", ex);
 		return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,

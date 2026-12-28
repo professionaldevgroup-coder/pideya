@@ -31,6 +31,10 @@ export async function listarPedidosRecibidos(signal: AbortSignal): Promise<Pedid
   return { porAtender: leerLista(p.porAtender, leerPedido), terminados: leerLista(p.terminados, leerPedido) }
 }
 
+export async function consultarPedidoRecibido(id: string, signal: AbortSignal): Promise<PedidoRestauranteResponse> {
+  return leerPedido(await pedir(`${PEDIDOS}/${encodeURIComponent(id)}`, { signal }))
+}
+
 export async function aceptarPedido(id: number): Promise<void> {
   await pedir(`${PEDIDOS}/${id}/aceptaciones`, { metodo: 'POST' })
 }

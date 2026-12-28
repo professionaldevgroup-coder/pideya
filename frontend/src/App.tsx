@@ -9,11 +9,16 @@ import RutaSinSesion from './features/acceso/RutaSinSesion.tsx'
 import SesionProvider from './features/acceso/SesionProvider.tsx'
 import './features/acceso/acceso.css'
 import Layout from './compartido/Layout.tsx'
+import ReportesPage from './features/administracion/ReportesPage.tsx'
+import UsuariosPage from './features/administracion/UsuariosPage.tsx'
 import CarritoPage from './features/carrito/CarritoPage.tsx'
 import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
+import NotificacionesPage from './features/notificaciones/NotificacionesPage.tsx'
 import ComprobantePage from './features/pedidos/ComprobantePage.tsx'
+import MisPedidosPage from './features/pedidos/MisPedidosPage.tsx'
 import PagoPage from './features/pedidos/PagoPage.tsx'
+import PedidoRestaurantePage from './features/pedidos/PedidoRestaurantePage.tsx'
 import PedidosRestaurantePage from './features/pedidos/PedidosRestaurantePage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
@@ -41,6 +46,7 @@ function RutasConSesion() {
           />
           <Route path="/cliente/carrito" element={<RutaProtegida rol="CLIENTE"><CarritoPage /></RutaProtegida>} />
           <Route path="/cliente/resumen" element={<RutaProtegida rol="CLIENTE"><ResumenPage /></RutaProtegida>} />
+          <Route path="/cliente/pedidos" element={<RutaProtegida rol="CLIENTE"><MisPedidosPage /></RutaProtegida>} />
           <Route
             path="/cliente/pedidos/:id"
             element={<RutaProtegida rol="CLIENTE"><ComprobantePage /></RutaProtegida>}
@@ -59,6 +65,18 @@ function RutasConSesion() {
             element={<RutaProtegida rol="RESTAURANTE"><PedidosRestaurantePage /></RutaProtegida>}
           />
           <Route
+            path="/restaurante/pedidos/:id"
+            element={<RutaProtegida rol="RESTAURANTE"><PedidoRestaurantePage /></RutaProtegida>}
+          />
+          <Route
+            path="/cliente/notificaciones"
+            element={<RutaProtegida rol="CLIENTE"><NotificacionesPage /></RutaProtegida>}
+          />
+          <Route
+            path="/restaurante/notificaciones"
+            element={<RutaProtegida rol="RESTAURANTE"><NotificacionesPage /></RutaProtegida>}
+          />
+          <Route
             path="/administracion"
             element={<RutaProtegida rol="ADMINISTRADOR"><AdministracionPage /></RutaProtegida>}
           />
@@ -69,6 +87,14 @@ function RutasConSesion() {
           <Route
             path="/administracion/cupones"
             element={<RutaProtegida rol="ADMINISTRADOR"><CuponesPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/usuarios"
+            element={<RutaProtegida rol="ADMINISTRADOR"><UsuariosPage /></RutaProtegida>}
+          />
+          <Route
+            path="/administracion/reportes"
+            element={<RutaProtegida rol="ADMINISTRADOR"><ReportesPage /></RutaProtegida>}
           />
           <Route path="*" element={<Navigate to="/ingresar" replace />} />
         </Route>

@@ -58,9 +58,12 @@ public class PedidoRestauranteService {
 
 	private final Clock reloj;
 
+	private final AvisoPedidoService avisoPedidoService;
+
 	public PedidoRestauranteService(PedidoRepository pedidoRepository, RecorridoRepository recorridoRepository,
 			RestauranteService restauranteService, CancelacionService cancelacionService,
-			PlazoRespuestaService plazoRespuestaService, EntregaProperties entrega, Clock reloj) {
+			PlazoRespuestaService plazoRespuestaService, EntregaProperties entrega, Clock reloj,
+			AvisoPedidoService avisoPedidoService) {
 		this.pedidoRepository = pedidoRepository;
 		this.recorridoRepository = recorridoRepository;
 		this.restauranteService = restauranteService;
@@ -68,6 +71,7 @@ public class PedidoRestauranteService {
 		this.plazoRespuestaService = plazoRespuestaService;
 		this.entrega = entrega;
 		this.reloj = reloj;
+		this.avisoPedidoService = avisoPedidoService;
 	}
 
 	@Transactional(readOnly = true)
@@ -92,6 +96,7 @@ public class PedidoRestauranteService {
 		Pedido pedido = bloquear(usuarioId, id);
 		exigirEsperandoRespuesta(pedido);
 		pedido.aceptar(ahora());
+		avisoPedidoService.avisar(pedido);
 		return respuesta(pedido);
 	}
 
@@ -106,6 +111,7 @@ public class PedidoRestauranteService {
 		Pedido pedido = bloquear(usuarioId, id);
 		exigirEstado(pedido, EstadoPedido.ACEPTADO);
 		pedido.preparar(ahora());
+		avisoPedidoService.avisar(pedido);
 		return respuesta(pedido);
 	}
 
@@ -123,6 +129,7 @@ public class PedidoRestauranteService {
 		Pedido pedido = bloquear(usuarioId, id);
 		exigirEstado(pedido, EstadoPedido.EN_PREPARACION);
 		pedido.despachar(ahora());
+		avisoPedidoService.avisar(pedido);
 		recorridoRepository.save(new Recorrido(id, entrega.velocidadSimuladaKmh(), ruta));
 		return respuesta(pedido);
 	}

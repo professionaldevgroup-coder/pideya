@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import Calificacion from '../calificaciones/Calificacion.tsx'
 import { enFecha, enPesos } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
 import Seguimiento from '../seguimiento/Seguimiento.tsx'
@@ -8,6 +9,7 @@ import CancelarPedido from './CancelarPedido.tsx'
 import DetallePedido from './DetallePedido.tsx'
 import { CANCELADO_POR, ESTADOS } from './estadosPedido.ts'
 import { ACTUALIZAR_CADA, consultarPedido, type PedidoResponse } from './pedidosApi.ts'
+import RepetirPedido from './RepetirPedido.tsx'
 import '../carrito/carrito.css'
 import './pedidos.css'
 
@@ -27,6 +29,7 @@ function ComprobantePage() {
 
   return (
     <main className="pagina resumen-pagina">
+      <Link to="/cliente/pedidos">Mis pedidos</Link>
       <h1>{pedido ? `Pedido n.º ${pedido.id}` : 'Pedido'}</h1>
       {aviso && <p className="acceso-aviso" role="alert">{aviso}</p>}
       {error && <AvisoActualizacion error={error} hayDatos={pedido !== null} onReintentar={recargar} />}
@@ -38,6 +41,10 @@ function ComprobantePage() {
           <DetallePedido pedido={pedido} />
           <div>
             <Cancelacion pedido={pedido} />
+            {pedido.estado === 'ENTREGADO' && <Calificacion pedidoId={pedido.id} />}
+            {(pedido.estado === 'ENTREGADO' || pedido.estado === 'CANCELADO') && (
+              <RepetirPedido pedidoId={pedido.id} />
+            )}
             <Comprobante pedido={pedido} />
             <section className="resumen-tarjeta">
               <h2>Estados del pedido</h2>

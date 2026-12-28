@@ -1,4 +1,5 @@
 import { pedir } from '../../api/http.ts'
+import { leerPromedio, type PromedioDto } from '../calificaciones/calificacionesApi.ts'
 import { leerLista, logico, numero, objeto, opcion, opcional, texto } from '../../api/lectura.ts'
 import { ESTADOS_COBERTURA, type EstadoCobertura } from '../direcciones/direccionesApi.ts'
 import { leerCategoria, TIPOS_COMIDA, type CategoriaResponse, type TipoComida } from './restaurantesApi.ts'
@@ -13,6 +14,7 @@ export interface CatalogoResponse {
   estadoCobertura: EstadoCobertura | null
   distanciaKm: number | null
   costoEnvio: number | null
+  resumen: PromedioDto
 }
 
 export interface MenuCatalogoResponse {
@@ -48,5 +50,6 @@ function leerRestaurante(datos: unknown): CatalogoResponse {
     estadoCobertura: opcional(r.estadoCobertura, (valor) => opcion(valor, ESTADOS_COBERTURA)),
     distanciaKm: opcional(r.distanciaKm, numero),
     costoEnvio: opcional(r.costoEnvio, numero),
+    resumen: leerPromedio(r.resumen),
   }
 }

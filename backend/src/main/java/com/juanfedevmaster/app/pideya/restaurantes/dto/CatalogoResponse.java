@@ -1,5 +1,6 @@
 package com.juanfedevmaster.app.pideya.restaurantes.dto;
 
+import com.juanfedevmaster.app.pideya.calificaciones.dto.PromedioDto;
 import com.juanfedevmaster.app.pideya.direcciones.domain.EstadoCobertura;
 import com.juanfedevmaster.app.pideya.restaurantes.domain.TipoComida;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,5 +27,7 @@ public record CatalogoResponse(
 		BigDecimal distanciaKm,
 
 		@Schema(description = "Pesos colombianos. Solo si hay cobertura")
-		BigDecimal costoEnvio) {
+		BigDecimal costoEnvio,
+
+		PromedioDto resumen) {
 }

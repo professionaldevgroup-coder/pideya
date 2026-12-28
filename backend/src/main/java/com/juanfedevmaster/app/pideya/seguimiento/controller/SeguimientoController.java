@@ -52,7 +52,7 @@ public class SeguimientoController {
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
 	public SseEmitter seguir(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id) {
-		return conexionesSeguimiento.abrir(seguimientoService.consultar(usuario.getId(), id));
+		return conexionesSeguimiento.abrir(usuario, seguimientoService.consultar(usuario.getId(), id));
 	}
 
 }

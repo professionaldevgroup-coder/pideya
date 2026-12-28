@@ -3,22 +3,29 @@ package com.juanfedevmaster.app.pideya.acceso.service;
 import com.juanfedevmaster.app.pideya.acceso.domain.Rol;
 import com.juanfedevmaster.app.pideya.acceso.domain.Usuario;
 import com.juanfedevmaster.app.pideya.acceso.dto.CambioContrasenaRequest;
+import com.juanfedevmaster.app.pideya.acceso.dto.CuentaDto;
 import com.juanfedevmaster.app.pideya.acceso.dto.RegistroRequest;
 import com.juanfedevmaster.app.pideya.acceso.dto.UsuarioResponse;
 import com.juanfedevmaster.app.pideya.acceso.repository.TokenRecuperacionRepository;
 import com.juanfedevmaster.app.pideya.acceso.repository.UsuarioRepository;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.DatoInvalidoException;
+import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
+import java.text.Normalizer;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -78,11 +85,49 @@ public class UsuarioService implements UserDetailsService {
 		buscar(id).cambiarContrasena(passwordEncoder.encode(contrasena));
 	}
 
+	/** Busca en el nombre y el correo, sin distinguir tildes ni mayúsculas. */
+	public Page<CuentaDto> buscarCuentas(String texto, Rol rol, Boolean bloqueado, Pageable pagina) {
+		return usuarioRepository.buscar(sinTildes(texto), rol == null ? null : rol.name(), bloqueado, pagina)
+				.map(this::cuenta);
+	}
+
+	/** Con la cuenta retenida: nadie más la bloquea ni le paga hasta que termine la transacción de quien llama. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public CuentaDto retenerParaBloquear(Long id) {
+		return usuarioRepository.findConBloqueoById(id).map(this::cuenta)
+				.orElseThrow(() -> new NoEncontradoException("El usuario no existe"));
+	}
+
+	@Transactional
+	public CuentaDto cambiarBloqueo(Long id, boolean bloqueado) {
+		Usuario usuario = buscar(id);
+		if (bloqueado) {
+			usuario.bloquear();
+		} else {
+			usuario.desbloquear();
+		}
+		return cuenta(usuario);
+	}
+
+	/** Falso si la cuenta está bloqueada. La mantiene así hasta que termine la transacción de quien llama. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public boolean retenerActiva(Long id) {
+		return !usuarioRepository.findCompartidoById(id).orElseThrow().isBloqueado();
+	}
+
+	public boolean estaBloqueado(Long id) {
+		return usuarioRepository.existsByIdAndBloqueadoTrue(id);
+	}
+
+	public Set<Long> idsBloqueados() {
+		return usuarioRepository.idsBloqueados();
+	}
+
 	public Optional<Usuario> buscarPorCorreo(String correo) {
 		return usuarioRepository.findByCorreo(normalizar(correo));
 	}
 
-	/** Falso si la contraseña cambió después de iniciar esta sesión. */
+	/** Falso si la contraseña cambió o la cuenta se bloqueó después de iniciar esta sesión. */
 	public boolean sigueVigente(UsuarioAutenticado sesion) {
 		return usuarioRepository.findById(sesion.getId())
 				.map(usuario -> usuario.getVersionContrasena() == sesion.getVersionContrasena())
@@ -116,6 +161,17 @@ public class UsuarioService implements UserDetailsService {
 
 	private UsuarioResponse respuesta(Usuario usuario) {
 		return new UsuarioResponse(usuario.getNombre(), usuario.getCorreo(), usuario.getRol());
+	}
+
+	private CuentaDto cuenta(Usuario usuario) {
+		return new CuentaDto(usuario.getId(), usuario.getNombre(), usuario.getCorreo(), usuario.getRol(),
+				usuario.isBloqueado());
+	}
+
+	/** La ñ se conserva: no es una tilde. */
+	private String sinTildes(String texto) {
+		String separado = Normalizer.normalize(texto.strip().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
+		return Normalizer.normalize(separado.replaceAll("[\\u0300\\u0301\\u0302\\u0308]", ""), Normalizer.Form.NFC);
 	}
 
 	private ConflictoException correoRegistrado() {

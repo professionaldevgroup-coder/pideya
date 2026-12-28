@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { esObjeto } from '../../api/http.ts'
 import { useCliente } from '../../compartido/clienteContext.ts'
 import CampoTexto from '../acceso/CampoTexto.tsx'
+import { leerRepeticion, type RepeticionResponse } from '../pedidos/historialApi.ts'
 import { aNumero, enPesos } from '../restaurantes/formatos.ts'
 import AvisosLinea from './AvisosLinea.tsx'
 import CampoNota from './CampoNota.tsx'
@@ -19,6 +21,7 @@ function CarritoPage() {
   return (
     <main className="pagina carrito-pagina">
       <h1>Mi carrito</h1>
+      <AvisoRepeticion />
       {error && (
         <>
           <p className="acceso-error" role="alert">{error}</p>
@@ -36,6 +39,30 @@ function CarritoPage() {
       {carrito && carrito.lineas.length > 0 && <Contenido carrito={carrito} onDesaparecida={setDesaparecida} />}
     </main>
   )
+}
+
+/** Lo que faltó o cambió al repetir un pedido. */
+function AvisoRepeticion() {
+  const repeticion = leerAviso(useLocation().state)
+  if (!repeticion || (repeticion.noAgregados.length === 0 && repeticion.cambiosPrecio.length === 0)) {
+    return null
+  }
+  return (
+    <div className="acceso-aviso" role="alert">
+      {repeticion.noAgregados.length > 0 && (
+        <p>No se agregaron porque no están disponibles: {repeticion.noAgregados.join(', ')}.</p>
+      )}
+      {repeticion.cambiosPrecio.map((cambio) => (
+        <p key={`${cambio.nombre}-${cambio.precioAnterior}`}>
+          {cambio.nombre} cambió de precio: antes {enPesos(cambio.precioAnterior)}, ahora {enPesos(cambio.precioActual)}.
+        </p>
+      ))}
+    </div>
+  )
+}
+
+function leerAviso(estado: unknown): RepeticionResponse | null {
+  return esObjeto(estado) && esObjeto(estado.repeticion) ? leerRepeticion(estado.repeticion) : null
 }
 
 function Contenido({ carrito, onDesaparecida }: {

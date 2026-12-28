@@ -1,12 +1,14 @@
 import { MapPin, Menu, Search, ShoppingCart, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { mensajeDeError } from '../api/http.ts'
 import logo from '../assets/icons/logo.png'
 import type { Rol } from '../features/acceso/accesoApi.ts'
 import { RUTA_POR_ROL } from '../features/acceso/rutasPorRol.ts'
 import { useSesion } from '../features/acceso/sesionContext.ts'
 import { unidades } from '../features/carrito/unidades.ts'
+import BotonNotificaciones from '../features/notificaciones/BotonNotificaciones.tsx'
+import NotificacionesProvider from '../features/notificaciones/NotificacionesProvider.tsx'
 import ClienteProvider from './ClienteProvider.tsx'
 import { useCliente } from './clienteContext.ts'
 import './Layout.css'
@@ -14,6 +16,7 @@ import './Layout.css'
 const ENLACES: Record<Rol, { ruta: string; texto: string }[]> = {
   CLIENTE: [
     { ruta: '/cliente', texto: 'Restaurantes' },
+    { ruta: '/cliente/pedidos', texto: 'Mis pedidos' },
     { ruta: '/cliente/direcciones', texto: 'Mis direcciones' },
     { ruta: '/perfil', texto: 'Mi cuenta' },
   ],
@@ -26,6 +29,8 @@ const ENLACES: Record<Rol, { ruta: string; texto: string }[]> = {
     { ruta: '/administracion', texto: 'Restaurantes' },
     { ruta: '/administracion/tarifas', texto: 'Tarifas' },
     { ruta: '/administracion/cupones', texto: 'Cupones' },
+    { ruta: '/administracion/usuarios', texto: 'Usuarios' },
+    { ruta: '/administracion/reportes', texto: 'Reportes' },
     { ruta: '/perfil', texto: 'Mi cuenta' },
   ],
 }
@@ -38,8 +43,15 @@ function Layout() {
       <Outlet />
     </>
   )
-  return usuario?.rol === 'CLIENTE'
-    ? <ClienteProvider key={usuario.correo}>{contenido}</ClienteProvider>
+  if (usuario?.rol === 'CLIENTE') {
+    return (
+      <ClienteProvider key={usuario.correo}>
+        <NotificacionesProvider>{contenido}</NotificacionesProvider>
+      </ClienteProvider>
+    )
+  }
+  return usuario?.rol === 'RESTAURANTE'
+    ? <NotificacionesProvider key={usuario.correo}>{contenido}</NotificacionesProvider>
     : contenido
 }
 
@@ -68,6 +80,8 @@ function Cabecera() {
         </Link>
         {cliente && <Buscador />}
         {usuario && <Navegacion rol={usuario.rol} onSalir={salir} />}
+        {cliente && <BotonNotificaciones ruta="/cliente/notificaciones" />}
+        {usuario?.rol === 'RESTAURANTE' && <BotonNotificaciones ruta="/restaurante/notificaciones" />}
         {cliente && <BotonCarrito />}
       </header>
       {error && <p className="acceso-error cabecera-error" role="alert">{error}</p>}
@@ -76,26 +90,25 @@ function Cabecera() {
 }
 
 function Buscador() {
-  const { direcciones, busqueda, setBusqueda } = useCliente()
+  const { direcciones, direccion, elegirDireccion, busqueda, setBusqueda } = useCliente()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [parametros, setParametros] = useSearchParams()
   const lista = direcciones.datos ?? []
-  // La principal llega de primera
-  const direccion = lista.find((d) => String(d.id) === parametros.get('direccion')) ?? lista[0]
 
-  function elegir(id: string) {
-    if (pathname === '/cliente' || pathname === '/cliente/resumen' || pathname.startsWith('/cliente/restaurantes/')) {
-      setParametros({ direccion: id }, { replace: true })
-    } else {
-      void navigate(`/cliente?direccion=${id}`)
+  function elegir(id: number) {
+    elegirDireccion(id)
+    // Las pantallas que no usan la dirección llevan al catálogo de la elegida
+    const usaDireccion = ['/cliente', '/cliente/resumen'].includes(pathname)
+      || pathname.startsWith('/cliente/restaurantes/') || pathname.startsWith('/cliente/pedidos/')
+    if (!usaDireccion) {
+      void navigate('/cliente')
     }
   }
 
   function buscar(texto: string) {
     setBusqueda(texto)
     if (pathname !== '/cliente') {
-      void navigate(direccion ? `/cliente?direccion=${direccion.id}` : '/cliente')
+      void navigate('/cliente')
     }
   }
 
@@ -104,7 +117,7 @@ function Buscador() {
       {direccion && (
         <label className="cabecera-direccion">
           <MapPin aria-hidden />
-          <select aria-label="Entregar en" value={direccion.id} onChange={(e) => elegir(e.target.value)}>
+          <select aria-label="Entregar en" value={direccion.id} onChange={(e) => elegir(Number(e.target.value))}>
             {lista.map((d) => <option key={d.id} value={d.id}>{d.nombre}: {d.direccion}</option>)}
           </select>
         </label>
@@ -119,7 +132,7 @@ function Buscador() {
 }
 
 function Navegacion({ rol, onSalir }: { rol: Rol; onSalir: () => void }) {
-  const { key, search } = useLocation()
+  const { key } = useLocation()
   // Queda abierto solo en la entrada del historial donde se abrió: al navegar se cierra
   const [abiertoEn, setAbiertoEn] = useState<string | null>(null)
   const abierto = abiertoEn === key
@@ -149,9 +162,6 @@ function Navegacion({ rol, onSalir }: { rol: Rol; onSalir: () => void }) {
     }
   }, [abierto])
 
-  // La dirección elegida se conserva al volver a los restaurantes
-  const consulta = new URLSearchParams(search).get('direccion')
-
   return (
     <div ref={menu} className="cabecera-menu">
       <button ref={boton} type="button" className="cabecera-boton-menu" aria-expanded={abierto}
@@ -160,7 +170,7 @@ function Navegacion({ rol, onSalir }: { rol: Rol; onSalir: () => void }) {
       </button>
       <nav className={abierto ? 'abierto' : undefined} onClick={() => setAbiertoEn(null)}>
         {ENLACES[rol].map(({ ruta, texto }) => (
-          <NavLink key={ruta} end to={ruta === '/cliente' && consulta ? `${ruta}?direccion=${consulta}` : ruta}>
+          <NavLink key={ruta} end to={ruta}>
             {texto}
           </NavLink>
         ))}
@@ -172,9 +182,8 @@ function Navegacion({ rol, onSalir }: { rol: Rol; onSalir: () => void }) {
 
 function BotonCarrito() {
   const total = unidades(useCliente().carrito.datos)
-  const consulta = new URLSearchParams(useLocation().search).get('direccion')
   return (
-    <Link className="cabecera-carrito" to={consulta ? `/cliente/carrito?direccion=${consulta}` : '/cliente/carrito'}
+    <Link className="cabecera-carrito" to="/cliente/carrito"
       aria-label={`Carrito, ${total}`}>
       <ShoppingCart aria-hidden />
       <span className="cabecera-carrito-texto">Carrito,</span>

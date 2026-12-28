@@ -56,6 +56,26 @@ public class Carrito {
 		this.restauranteId = restauranteId;
 	}
 
+	/**
+	 * Toma el restaurante y las líneas del otro, sin cupón. Las líneas con el mismo producto y nota se actualizan:
+	 * borrarlas y crearlas de nuevo chocaría con la restricción única de la base.
+	 */
+	public void reemplazarPor(Carrito otro) {
+		restauranteId = otro.restauranteId;
+		cuponId = null;
+		lineas.removeIf(linea -> otro.lineas.stream()
+				.noneMatch(nueva -> linea.es(nueva.getProductoId(), nueva.getNota())));
+		for (LineaCarrito nueva : otro.lineas) {
+			lineas.stream()
+					.filter(linea -> linea.es(nueva.getProductoId(), nueva.getNota()))
+					.findFirst()
+					.ifPresentOrElse(linea -> {
+						linea.cambiar(nueva.getCantidad(), nueva.getNota());
+						linea.aceptarPrecio(nueva.getPrecioReferencia());
+					}, () -> lineas.add(nueva));
+		}
+	}
+
 	/** Suma a la línea con el mismo producto y nota. Devuelve false, sin cambiar nada, si pasa del máximo. */
 	public boolean agregar(Long productoId, String nombre, BigDecimal precio, int cantidad, String nota) {
 		Optional<LineaCarrito> igual = lineas.stream().filter(linea -> linea.es(productoId, nota)).findFirst();

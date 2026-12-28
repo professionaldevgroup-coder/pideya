@@ -32,12 +32,16 @@ public class RecorridoService {
 
 	private final Clock reloj;
 
+	private final AvisoPedidoService avisoPedidoService;
+
 	public RecorridoService(PedidoRepository pedidoRepository, RecorridoRepository recorridoRepository,
-			EntregaProperties entrega, Clock reloj) {
+			EntregaProperties entrega, Clock reloj,
+			AvisoPedidoService avisoPedidoService) {
 		this.pedidoRepository = pedidoRepository;
 		this.recorridoRepository = recorridoRepository;
 		this.entrega = entrega;
 		this.reloj = reloj;
+		this.avisoPedidoService = avisoPedidoService;
 	}
 
 	/** Solo los del cliente de la sesión: lo ajeno responde como inexistente. */
@@ -71,7 +75,10 @@ public class RecorridoService {
 	public void entregar(Long id) {
 		pedidoRepository.findConBloqueoById(id)
 				.filter(pedido -> pedido.getEstado() == EstadoPedido.EN_CAMINO)
-				.ifPresent(pedido -> pedido.entregar(reloj.instant().truncatedTo(ChronoUnit.MILLIS)));
+				.ifPresent(pedido -> {
+					pedido.entregar(reloj.instant().truncatedTo(ChronoUnit.MILLIS));
+					avisoPedidoService.avisar(pedido);
+				});
 	}
 
 	private NoEncontradoException inexistente() {

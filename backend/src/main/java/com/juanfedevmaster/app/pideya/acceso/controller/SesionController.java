@@ -54,7 +54,8 @@ public class SesionController {
 	@ApiResponse(responseCode = "401", description = "Correo o contraseña incorrectos",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
-	@ApiResponse(responseCode = "403", description = "Falta el token CSRF o no es válido",
+	@ApiResponse(responseCode = "403",
+			description = "La contraseña es correcta pero la cuenta está bloqueada, o el token CSRF no es válido",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
 	@ApiResponse(responseCode = "503", description = "No se pudieron validar las credenciales porque la base de datos no está disponible",
