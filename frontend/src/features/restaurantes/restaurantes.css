@@ -169,6 +169,30 @@ a.restaurantes-boton {
   gap: var(--espacio-3);
 }
 
+.catalogo-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-4);
+}
+
+.catalogo-filtros label {
+  min-height: 2.75rem;
+}
+
+.catalogo-filtros select {
+  min-height: 2.75rem;
+}
+
+.ficha-calificacion svg {
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--espacio-1);
+  vertical-align: text-bottom;
+  fill: var(--color-amarillo);
+  color: var(--color-morado);
+}
+
 .catalogo-titulo label {
   display: flex;
   align-items: center;

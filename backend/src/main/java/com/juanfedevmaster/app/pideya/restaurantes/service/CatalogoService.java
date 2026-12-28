@@ -1,5 +1,7 @@
 package com.juanfedevmaster.app.pideya.restaurantes.service;
 
+import com.juanfedevmaster.app.pideya.calificaciones.dto.PromedioDto;
+import com.juanfedevmaster.app.pideya.calificaciones.service.CalificacionService;
 import com.juanfedevmaster.app.pideya.direcciones.dto.CoberturaResponse;
 import com.juanfedevmaster.app.pideya.direcciones.domain.Direccion;
 import com.juanfedevmaster.app.pideya.direcciones.domain.EstadoCobertura;
@@ -28,12 +30,16 @@ public class CatalogoService {
 
 	private final CoberturaService coberturaService;
 
+	private final CalificacionService calificacionService;
+
 	public CatalogoService(RestauranteService restauranteService, MenuService menuService,
-			DireccionService direccionService, CoberturaService coberturaService) {
+			DireccionService direccionService, CoberturaService coberturaService,
+			CalificacionService calificacionService) {
 		this.restauranteService = restauranteService;
 		this.menuService = menuService;
 		this.direccionService = direccionService;
 		this.coberturaService = coberturaService;
+		this.calificacionService = calificacionService;
 	}
 
 	/** Los que llegan a la dirección o no se pudieron verificar. Primero los abiertos. */
@@ -41,11 +47,12 @@ public class CatalogoService {
 		List<CoberturaResponse> coberturas = coberturaService.consultarActivos(usuarioId, direccionId);
 		Map<Long, RestauranteCatalogoDto> restaurantes = restauranteService.listarParaCatalogo().stream()
 				.collect(Collectors.toMap(RestauranteCatalogoDto::id, Function.identity()));
+		Map<Long, PromedioDto> promedios = calificacionService.promedios(restaurantes.keySet());
 		return coberturas.stream()
 				.filter(cobertura -> cobertura.estado() == EstadoCobertura.CON_COBERTURA
 						|| cobertura.estado() == EstadoCobertura.SIN_VERIFICAR)
 				.filter(cobertura -> restaurantes.containsKey(cobertura.restauranteId()))
-				.map(cobertura -> respuesta(restaurantes.get(cobertura.restauranteId()), cobertura))
+				.map(cobertura -> respuesta(restaurantes.get(cobertura.restauranteId()), cobertura, promedios))
 				.sorted(Comparator.comparing(CatalogoResponse::abierto).reversed())
 				.toList();
 	}
@@ -59,16 +66,19 @@ public class CatalogoService {
 					List.of(new RestauranteActivoDto(restaurante.id(), restaurante.nombre(), restaurante.punto())))
 					.getFirst();
 		}
-		return new MenuCatalogoResponse(respuesta(restaurante, cobertura),
+		return new MenuCatalogoResponse(
+				respuesta(restaurante, cobertura, calificacionService.promedios(List.of(restauranteId))),
 				menuService.consultarPublico(restauranteId));
 	}
 
-	private CatalogoResponse respuesta(RestauranteCatalogoDto restaurante, CoberturaResponse cobertura) {
+	private CatalogoResponse respuesta(RestauranteCatalogoDto restaurante, CoberturaResponse cobertura,
+			Map<Long, PromedioDto> promedios) {
 		return new CatalogoResponse(restaurante.id(), restaurante.nombre(), restaurante.descripcion(),
 				restaurante.tipoComida(), restaurante.pedidoMinimo(), restaurante.abierto(),
 				cobertura == null ? null : cobertura.estado(),
 				cobertura == null ? null : cobertura.distanciaKm(),
-				cobertura == null ? null : cobertura.costoEnvio());
+				cobertura == null ? null : cobertura.costoEnvio(),
+				promedios.getOrDefault(restaurante.id(), CalificacionService.SIN_CALIFICACIONES));
 	}
 
 }

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useCliente } from '../../compartido/clienteContext.ts'
 import AgregarProducto from '../carrito/AgregarProducto.tsx'
+import { listarComentarios } from '../calificaciones/calificacionesApi.ts'
+import Comentarios from '../calificaciones/Comentarios.tsx'
 import BarraCarrito from '../carrito/BarraCarrito.tsx'
 import CarritoLateral from '../carrito/CarritoLateral.tsx'
 import BotonPrimeraDireccion from './BotonPrimeraDireccion.tsx'
@@ -104,6 +106,7 @@ function Menu({ id, direccionId }: { id: number; direccionId: number | null }) {
               </ul>
             </section>
           ))}
+          <Comentarios consultar={(pagina, signal) => listarComentarios(id, pagina, signal)} />
         </div>
         <CarritoLateral restauranteId={restaurante.id} />
       </div>

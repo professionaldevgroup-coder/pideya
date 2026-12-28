@@ -21,3 +21,10 @@ const FECHA_HORA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeS
 export function enFecha(fechaHora: string): string {
   return FECHA_HORA.format(new Date(fechaHora))
 }
+
+const DIA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' })
+
+/** Un día sin hora. Sin la medianoche local, el navegador lo tomaría en UTC y mostraría el anterior. */
+export function enDia(fecha: string): string {
+  return DIA.format(new Date(`${fecha}T00:00`))
+}

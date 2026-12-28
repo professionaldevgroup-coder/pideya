@@ -1,11 +1,13 @@
+import { Star } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { enPromedio } from '../calificaciones/formatoPromedio.ts'
 import type { CatalogoResponse } from './catalogoApi.ts'
 import { enKilometros, enPesos } from './formatos.ts'
 import { TIPO_COMIDA } from './tiposComida.ts'
 
 /** La tarjeta del catálogo y el encabezado del menú: cambia solo la distribución. */
 function FichaRestaurante({ restaurante, titulo }: { restaurante: CatalogoResponse; titulo: ReactNode }) {
-  const { descripcion, tipoComida, abierto, distanciaKm, costoEnvio, pedidoMinimo } = restaurante
+  const { descripcion, tipoComida, abierto, distanciaKm, costoEnvio, pedidoMinimo, resumen } = restaurante
   const tipo = TIPO_COMIDA[tipoComida]
   return (
     <div className={abierto ? 'ficha' : 'ficha ficha-cerrada'}>
@@ -18,6 +20,10 @@ function FichaRestaurante({ restaurante, titulo }: { restaurante: CatalogoRespon
         <p className="ficha-suave">
           {tipo.nombre}
           {distanciaKm !== null && `, a ${enKilometros(distanciaKm)}`}
+        </p>
+        <p className="ficha-calificacion">
+          <Star aria-hidden />
+          {enPromedio(resumen)}
         </p>
         <p className="ficha-suave ficha-descripcion">{descripcion}</p>
         <p className="ficha-valores">

@@ -16,10 +16,13 @@ function CatalogoPage() {
   const [tipo, setTipo] = useState<TipoComida | null>(null)
   const [soloAbiertos, setSoloAbiertos] = useState(false)
 
+  const [minimo, setMinimo] = useState(0)
+
   function limpiar() {
     setBusqueda('')
     setTipo(null)
     setSoloAbiertos(false)
+    setMinimo(0)
   }
 
   return (
@@ -59,13 +62,23 @@ function CatalogoPage() {
           <>
             <div className="catalogo-titulo">
               <h2>Restaurantes que llegan a tu dirección</h2>
-              <label>
-                <input type="checkbox" checked={soloAbiertos} onChange={(e) => setSoloAbiertos(e.target.checked)} />
-                Solo abiertos
-              </label>
+              <div className="catalogo-filtros">
+                <label>
+                  Calificación
+                  <select value={minimo} onChange={(e) => setMinimo(Number(e.target.value))}>
+                    <option value={0}>Todas</option>
+                    <option value={3}>3 o más</option>
+                    <option value={4}>4 o más</option>
+                  </select>
+                </label>
+                <label>
+                  <input type="checkbox" checked={soloAbiertos} onChange={(e) => setSoloAbiertos(e.target.checked)} />
+                  Solo abiertos
+                </label>
+              </div>
             </div>
             <Restaurantes key={direccion.id} direccionId={direccion.id} busqueda={busqueda} tipo={tipo}
-              soloAbiertos={soloAbiertos} onLimpiar={limpiar} />
+              soloAbiertos={soloAbiertos} minimo={minimo} onLimpiar={limpiar} />
           </>
         )}
       </section>
@@ -78,10 +91,11 @@ interface RestaurantesProps {
   busqueda: string
   tipo: TipoComida | null
   soloAbiertos: boolean
+  minimo: number
   onLimpiar: () => void
 }
 
-function Restaurantes({ direccionId, busqueda, tipo, soloAbiertos, onLimpiar }: RestaurantesProps) {
+function Restaurantes({ direccionId, busqueda, tipo, soloAbiertos, minimo, onLimpiar }: RestaurantesProps) {
   const { datos: restaurantes, error, recargar } = useDatos((signal) => listarCatalogo(direccionId, signal))
   const reintentar = <button type="button" className="secundario" onClick={recargar}>Reintentar</button>
 
@@ -100,12 +114,12 @@ function Restaurantes({ direccionId, busqueda, tipo, soloAbiertos, onLimpiar }: 
     return <p>Ningún restaurante entrega en esta dirección. Prueba con otra.</p>
   }
 
-  const visibles = filtrarRestaurantes(restaurantes, busqueda, tipo, soloAbiertos)
+  const visibles = filtrarRestaurantes(restaurantes, busqueda, tipo, soloAbiertos, minimo)
   if (visibles.length === 0) {
     return (
       <>
         <p>No hay resultados para tu búsqueda.</p>
-        <button type="button" className="secundario" onClick={onLimpiar}>Limpiar búsqueda y filtro</button>
+        <button type="button" className="secundario" onClick={onLimpiar}>Limpiar búsqueda y filtros</button>
       </>
     )
   }

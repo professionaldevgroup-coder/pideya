@@ -1,3 +1,5 @@
+import { listarComentariosPropios } from '../calificaciones/calificacionesApi.ts'
+import Comentarios from '../calificaciones/Comentarios.tsx'
 import { enPesos } from './formatos.ts'
 import FormularioHorario from './FormularioHorario.tsx'
 import Menu from './Menu.tsx'
@@ -34,6 +36,7 @@ function MiRestaurantePage() {
               }} />
               <FormularioHorario horario={datos.horario} onGuardado={restaurante.recargar} />
             </div>
+            <Comentarios consultar={listarComentariosPropios} />
           </>
         )}
       </main>

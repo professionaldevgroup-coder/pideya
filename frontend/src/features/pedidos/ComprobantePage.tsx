@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import Calificacion from '../calificaciones/Calificacion.tsx'
 import { enFecha, enPesos } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
 import Seguimiento from '../seguimiento/Seguimiento.tsx'
@@ -40,6 +41,7 @@ function ComprobantePage() {
           <DetallePedido pedido={pedido} />
           <div>
             <Cancelacion pedido={pedido} />
+            {pedido.estado === 'ENTREGADO' && <Calificacion pedidoId={pedido.id} />}
             {(pedido.estado === 'ENTREGADO' || pedido.estado === 'CANCELADO') && (
               <RepetirPedido pedidoId={pedido.id} />
             )}

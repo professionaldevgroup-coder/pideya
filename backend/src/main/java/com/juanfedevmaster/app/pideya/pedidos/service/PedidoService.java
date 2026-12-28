@@ -106,6 +106,22 @@ public class PedidoService {
 				.toList());
 	}
 
+	@Transactional(readOnly = true)
+	public void exigirPropio(Long usuarioId, Long id) {
+		pedidoRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow(this::inexistente);
+	}
+
+	/** Para calificar: devuelve el restaurante del pedido propio ya entregado. */
+	@Transactional(readOnly = true)
+	public Long restauranteDeEntregado(Long usuarioId, Long id) {
+		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow(this::inexistente);
+		EstadoPedido estado = pedido.getEstado();
+		if (estado != EstadoPedido.ENTREGADO) {
+			throw new EstadoCambiadoException("Solo puedes calificar pedidos entregados.", estado.name());
+		}
+		return pedido.getContenido().restauranteId();
+	}
+
 	/** Un cliente tiene máximo un pedido sin pagar: si ya existe, se actualiza. */
 	public PedidoResponse guardarSinPagar(Long usuarioId, ContenidoPedido contenido, List<LineaPedido> lineas) {
 		Pedido pedido = pedidoRepository.findConBloqueoByUsuarioIdAndEstado(usuarioId, EstadoPedido.CREADO)
