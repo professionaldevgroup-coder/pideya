@@ -14,4 +14,11 @@ public interface PasarelaPagosService {
 	 */
 	RespuestaPasarela cobrar(TarjetaDto tarjeta, BigDecimal valor);
 
+	/**
+	 * Devuelve un cobro aprobado a la misma tarjeta y entrega el número de aprobación del reembolso.
+	 *
+	 * @throws ServicioNoDisponibleException si la pasarela no responde: no hubo reembolso
+	 */
+	String reembolsar(String numeroAprobacion, BigDecimal valor);
+
 }

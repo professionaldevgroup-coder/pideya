@@ -1,5 +1,5 @@
 import { pedir } from '../../api/http.ts'
-import { leerLista, numero, objeto, opcion, opcional, texto } from '../../api/lectura.ts'
+import { leerLista, logico, numero, objeto, opcion, opcional, texto } from '../../api/lectura.ts'
 
 export const ESTADOS_PEDIDO = [
   'CREADO',
@@ -16,6 +16,13 @@ export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number]
 export const RESULTADOS_PAGO = ['APROBADO', 'RECHAZADO', 'SIN_RESPUESTA'] as const
 
 export type ResultadoPago = (typeof RESULTADOS_PAGO)[number]
+
+export const RESPONSABLES_CANCELACION = ['CLIENTE', 'RESTAURANTE', 'SISTEMA'] as const
+
+export type ResponsableCancelacion = (typeof RESPONSABLES_CANCELACION)[number]
+
+/** Milisegundos entre las consultas de las páginas que se actualizan solas. */
+export const ACTUALIZAR_CADA = 10_000
 
 export interface LineaPedidoResponse {
   nombre: string
@@ -39,6 +46,17 @@ export interface PagoResponse {
   fecha: string
 }
 
+export interface CancelacionResponse {
+  responsable: ResponsableCancelacion
+  motivo: string | null
+}
+
+export interface ReembolsoResponse {
+  valor: number
+  numeroAprobacion: string
+  fecha: string
+}
+
 export interface PedidoResponse {
   id: number
   estado: EstadoPedido
@@ -56,6 +74,9 @@ export interface PedidoResponse {
   total: number
   cambiosEstado: CambioEstadoResponse[]
   pagos: PagoResponse[]
+  cancelable: boolean
+  cancelacion: CancelacionResponse | null
+  reembolso: ReembolsoResponse | null
 }
 
 export interface PagoRequest {
@@ -74,6 +95,11 @@ export async function continuarAlPago(direccionId: number, total: number): Promi
 
 export async function pagarPedido(id: number, datos: PagoRequest): Promise<void> {
   await pedir(`${PEDIDOS}/${id}/pagos`, { metodo: 'POST', cuerpo: datos })
+}
+
+/** El estado es el que el cliente está viendo: si ya cambió, la API no cancela. */
+export async function cancelarPedido(id: number, estado: EstadoPedido): Promise<void> {
+  await pedir(`${PEDIDOS}/${id}/cancelaciones`, { metodo: 'POST', cuerpo: { estado } })
 }
 
 export async function consultarPedido(id: string, signal: AbortSignal): Promise<PedidoResponse> {
@@ -99,10 +125,23 @@ function leerPedido(datos: unknown): PedidoResponse {
     total: numero(p.total),
     cambiosEstado: leerLista(p.cambiosEstado, leerCambioEstado),
     pagos: leerLista(p.pagos, leerPago),
+    cancelable: logico(p.cancelable),
+    cancelacion: opcional(p.cancelacion, leerCancelacion),
+    reembolso: opcional(p.reembolso, leerReembolso),
   }
 }
 
-function leerLinea(datos: unknown): LineaPedidoResponse {
+export function leerCancelacion(datos: unknown): CancelacionResponse {
+  const c = objeto(datos)
+  return { responsable: opcion(c.responsable, RESPONSABLES_CANCELACION), motivo: opcional(c.motivo, texto) }
+}
+
+function leerReembolso(datos: unknown): ReembolsoResponse {
+  const r = objeto(datos)
+  return { valor: numero(r.valor), numeroAprobacion: texto(r.numeroAprobacion), fecha: texto(r.fecha) }
+}
+
+export function leerLinea(datos: unknown): LineaPedidoResponse {
   const l = objeto(datos)
   return {
     nombre: texto(l.nombre),

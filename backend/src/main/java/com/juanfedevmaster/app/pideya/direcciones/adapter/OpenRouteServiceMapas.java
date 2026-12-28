@@ -32,23 +32,33 @@ class OpenRouteServiceMapas implements MapasService {
 
 	private static final int MAXIMO_RESULTADOS = 5;
 
+	private static final MediaType GEOJSON = MediaType.valueOf("application/geo+json");
+
 	private final RestClient cliente;
+
+	private final RestClient clienteRutas;
 
 	private final Punto centro;
 
 	OpenRouteServiceMapas(@Value("${pideya.mapas.url}") String url, @Value("${pideya.mapas.clave}") String clave,
 			@Value("${pideya.mapas.espera}") Duration espera,
+			@Value("${pideya.mapas.espera-ruta}") Duration esperaRuta,
 			@Value("${pideya.mapas.centro.latitud}") double latitud,
 			@Value("${pideya.mapas.centro.longitud}") double longitud) {
+		this.cliente = cliente(url, clave, espera);
+		this.clienteRutas = cliente(url, clave, esperaRuta);
+		this.centro = new Punto(latitud, longitud);
+	}
+
+	private static RestClient cliente(String url, String clave, Duration espera) {
 		JdkClientHttpRequestFactory conexiones = new JdkClientHttpRequestFactory(
 				HttpClient.newBuilder().connectTimeout(espera).build());
 		conexiones.setReadTimeout(espera);
-		this.cliente = RestClient.builder()
+		return RestClient.builder()
 				.baseUrl(url)
 				.requestFactory(conexiones)
 				.defaultHeader(HttpHeaders.AUTHORIZATION, clave)
 				.build();
-		this.centro = new Punto(latitud, longitud);
 	}
 
 	@Override
@@ -72,7 +82,7 @@ class OpenRouteServiceMapas implements MapasService {
 	@Override
 	public List<Optional<BigDecimal>> distanciasDeRuta(List<Punto> origenes, Punto destino) {
 		List<List<Double>> puntos = Stream.concat(origenes.stream(), Stream.of(destino))
-				.map(punto -> List.of(punto.longitud(), punto.latitud()))
+				.map(this::coordenadas)
 				.toList();
 		List<String> indicesOrigen = IntStream.range(0, origenes.size()).mapToObj(String::valueOf).toList();
 		PeticionMatriz peticion = new PeticionMatriz(puntos, indicesOrigen,
@@ -88,6 +98,33 @@ class OpenRouteServiceMapas implements MapasService {
 			throw respuestaInesperada();
 		}
 		return matriz.distances().stream().map(fila -> Optional.ofNullable(fila.getFirst())).toList();
+	}
+
+	@Override
+	public List<Punto> ruta(Punto origen, Punto destino) {
+		PeticionRuta peticion = new PeticionRuta(List.of(coordenadas(origen), coordenadas(destino)));
+		Rutas rutas = consultar(() -> clienteRutas.post()
+				.uri("/openrouteservice/v2/directions/driving-car/geojson")
+				.contentType(MediaType.APPLICATION_JSON)
+				.accept(GEOJSON, MediaType.APPLICATION_JSON)
+				.body(peticion)
+				.retrieve()
+				.body(Rutas.class));
+		if (rutas == null || rutas.features() == null || rutas.features().isEmpty()) {
+			throw respuestaInesperada();
+		}
+		Linea linea = rutas.features().getFirst().geometry();
+		if (linea == null || linea.coordinates() == null || linea.coordinates().size() < 2
+				|| linea.coordinates().stream().anyMatch(coordenadas -> coordenadas.size() < 2)) {
+			throw respuestaInesperada();
+		}
+		return linea.coordinates().stream()
+				.map(coordenadas -> new Punto(coordenadas.get(1), coordenadas.get(0)))
+				.toList();
+	}
+
+	private List<Double> coordenadas(Punto punto) {
+		return List.of(punto.longitud(), punto.latitud());
 	}
 
 	private UbicacionResponse ubicacion(Lugar lugar) {
@@ -136,6 +173,18 @@ class OpenRouteServiceMapas implements MapasService {
 	}
 
 	private record Matriz(List<List<BigDecimal>> distances) {
+	}
+
+	private record PeticionRuta(List<List<Double>> coordinates) {
+	}
+
+	private record Rutas(List<Ruta> features) {
+	}
+
+	private record Ruta(Linea geometry) {
+	}
+
+	private record Linea(List<List<Double>> coordinates) {
 	}
 
 }

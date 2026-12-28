@@ -2,17 +2,23 @@ package com.juanfedevmaster.app.pideya.pagos.service;
 
 import com.juanfedevmaster.app.pideya.compartido.error.ServicioNoDisponibleException;
 import com.juanfedevmaster.app.pideya.pagos.domain.Pago;
+import com.juanfedevmaster.app.pideya.pagos.domain.Reembolso;
+import com.juanfedevmaster.app.pideya.pagos.domain.ResultadoPago;
 import com.juanfedevmaster.app.pideya.pagos.dto.PagoResponse;
+import com.juanfedevmaster.app.pideya.pagos.dto.ReembolsoResponse;
 import com.juanfedevmaster.app.pideya.pagos.dto.RespuestaPasarela;
 import com.juanfedevmaster.app.pideya.pagos.dto.TarjetaDto;
 import com.juanfedevmaster.app.pideya.pagos.repository.PagoRepository;
+import com.juanfedevmaster.app.pideya.pagos.repository.ReembolsoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -25,11 +31,15 @@ public class PagoService {
 
 	private final PagoRepository pagoRepository;
 
+	private final ReembolsoRepository reembolsoRepository;
+
 	private final Clock reloj;
 
-	public PagoService(PasarelaPagosService pasarelaPagosService, PagoRepository pagoRepository, Clock reloj) {
+	public PagoService(PasarelaPagosService pasarelaPagosService, PagoRepository pagoRepository,
+			ReembolsoRepository reembolsoRepository, Clock reloj) {
 		this.pasarelaPagosService = pasarelaPagosService;
 		this.pagoRepository = pagoRepository;
+		this.reembolsoRepository = reembolsoRepository;
 		this.reloj = reloj;
 	}
 
@@ -48,6 +58,23 @@ public class PagoService {
 			pago.marcarSinRespuesta(e.getMessage());
 		}
 		return respuesta(pagoRepository.save(pago));
+	}
+
+	/** Reembolsa el total del pago aprobado. Si la pasarela no responde, se deshace la transacción de quien llama. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void reembolsar(Long pedidoId) {
+		Pago pago = pagoRepository.findByPedidoIdAndResultado(pedidoId, ResultadoPago.APROBADO)
+				.orElseThrow(() -> new IllegalStateException("El pedido " + pedidoId + " no tiene un pago aprobado"));
+		String numeroAprobacion = pasarelaPagosService.reembolsar(pago.getNumeroAprobacion(), pago.getValor());
+		reembolsoRepository.save(new Reembolso(pedidoId, pago.getValor(), numeroAprobacion,
+				reloj.instant().truncatedTo(ChronoUnit.MILLIS)));
+	}
+
+	@Transactional(readOnly = true)
+	public Optional<ReembolsoResponse> consultarReembolso(Long pedidoId) {
+		return reembolsoRepository.findByPedidoId(pedidoId)
+				.map(reembolso -> new ReembolsoResponse(reembolso.getValor(), reembolso.getNumeroAprobacion(),
+						LocalDateTime.ofInstant(reembolso.getFecha(), BOGOTA)));
 	}
 
 	@Transactional(readOnly = true)

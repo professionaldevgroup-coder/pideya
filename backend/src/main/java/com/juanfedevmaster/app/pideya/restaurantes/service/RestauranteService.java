@@ -141,6 +141,12 @@ public class RestauranteService {
 		return propio(buscarPropio(usuarioId));
 	}
 
+	/** También funciona si está suspendido: puede terminar los pedidos que ya tenía. */
+	@Transactional(readOnly = true)
+	public Long consultarIdPropio(Long usuarioId) {
+		return buscarPropio(usuarioId).getId();
+	}
+
 	public MiRestauranteResponse guardarHorario(Long usuarioId, HorarioRequest horario) {
 		Restaurante restaurante = buscarPropio(usuarioId);
 		Map<DiaSemana, Franja> franjas = new EnumMap<>(DiaSemana.class);

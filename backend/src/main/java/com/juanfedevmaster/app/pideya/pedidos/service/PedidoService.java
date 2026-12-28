@@ -2,6 +2,7 @@ package com.juanfedevmaster.app.pideya.pedidos.service;
 
 import com.juanfedevmaster.app.pideya.carrito.service.CarritoService;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
+import com.juanfedevmaster.app.pideya.compartido.error.EstadoCambiadoException;
 import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
 import com.juanfedevmaster.app.pideya.pagos.domain.ResultadoPago;
 import com.juanfedevmaster.app.pideya.pagos.dto.TarjetaDto;
@@ -10,7 +11,9 @@ import com.juanfedevmaster.app.pideya.pedidos.domain.ContenidoPedido;
 import com.juanfedevmaster.app.pideya.pedidos.domain.EstadoPedido;
 import com.juanfedevmaster.app.pideya.pedidos.domain.LineaPedido;
 import com.juanfedevmaster.app.pideya.pedidos.domain.Pedido;
+import com.juanfedevmaster.app.pideya.pedidos.domain.ResponsableCancelacion;
 import com.juanfedevmaster.app.pideya.pedidos.dto.CambioEstadoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.CancelacionResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.LineaPedidoResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
 import com.juanfedevmaster.app.pideya.pedidos.repository.PedidoRepository;
@@ -41,14 +44,17 @@ public class PedidoService {
 
 	private final CarritoService carritoService;
 
+	private final CancelacionService cancelacionService;
+
 	private final Clock reloj;
 
 	public PedidoService(PedidoRepository pedidoRepository, PagoService pagoService, CuponService cuponService,
-			CarritoService carritoService, Clock reloj) {
+			CarritoService carritoService, CancelacionService cancelacionService, Clock reloj) {
 		this.pedidoRepository = pedidoRepository;
 		this.pagoService = pagoService;
 		this.cuponService = cuponService;
 		this.carritoService = carritoService;
+		this.cancelacionService = cancelacionService;
 		this.reloj = reloj;
 	}
 
@@ -99,6 +105,23 @@ public class PedidoService {
 		return respuesta(pedido);
 	}
 
+	/** Solo cancela si el pedido sigue en el estado que el cliente vio: así no cancela sin saber que ya lo aceptaron. */
+	public PedidoResponse cancelar(Long usuarioId, Long id, EstadoPedido estadoVisto) {
+		Pedido pedido = pedidoRepository.findConBloqueoByIdAndUsuarioId(id, usuarioId)
+				.orElseThrow(this::inexistente);
+		EstadoPedido estado = pedido.getEstado();
+		if (!estado.puedePasarA(EstadoPedido.CANCELADO)) {
+			throw new EstadoCambiadoException("Ya no puedes cancelar: tu pedido está " + estado.getNombre() + ".",
+					estado.name());
+		}
+		if (estado != estadoVisto) {
+			throw new EstadoCambiadoException("Tu pedido cambió: ahora está " + estado.getNombre()
+					+ ". Si todavía quieres, cancélalo de nuevo.", estado.name());
+		}
+		cancelacionService.cancelar(pedido, ResponsableCancelacion.CLIENTE, null);
+		return respuesta(pedido);
+	}
+
 	/** Sin fracciones menores al milisegundo: la base las recorta y la hora cambiaría al consultar de nuevo. */
 	private Instant ahora() {
 		return reloj.instant().truncatedTo(ChronoUnit.MILLIS);
@@ -113,18 +136,28 @@ public class PedidoService {
 		return new PedidoResponse(pedido.getId(), pedido.getEstado(), contenido.restauranteNombre(),
 				contenido.direccionId(), contenido.direccion(), contenido.indicaciones(),
 				new PuntoDto(contenido.latitud(), contenido.longitud()), contenido.distanciaKm(),
-				contenido.tiempoEstimadoMinutos(),
-				pedido.getLineas().stream()
-						.map(linea -> new LineaPedidoResponse(linea.getNombreProducto(), linea.getPrecio(),
-								linea.getCantidad(), linea.getNota(), linea.getValor()))
-						.toList(),
+				contenido.tiempoEstimadoMinutos(), lineas(pedido),
 				contenido.subtotal(), contenido.costoEnvio(), contenido.descuento(), contenido.cuponCodigo(),
 				contenido.total(),
 				pedido.getCambiosEstado().stream()
 						.map(cambio -> new CambioEstadoResponse(cambio.getEstado(),
 								LocalDateTime.ofInstant(cambio.getFecha(), BOGOTA)))
 						.toList(),
-				pagoService.listar(pedido.getId()));
+				pagoService.listar(pedido.getId()), pedido.getEstado().puedePasarA(EstadoPedido.CANCELADO),
+				cancelacion(pedido), pagoService.consultarReembolso(pedido.getId()).orElse(null));
+	}
+
+	static CancelacionResponse cancelacion(Pedido pedido) {
+		return pedido.getCanceladoPor() == null
+				? null
+				: new CancelacionResponse(pedido.getCanceladoPor(), pedido.getMotivoCancelacion());
+	}
+
+	static List<LineaPedidoResponse> lineas(Pedido pedido) {
+		return pedido.getLineas().stream()
+				.map(linea -> new LineaPedidoResponse(linea.getNombreProducto(), linea.getPrecio(),
+						linea.getCantidad(), linea.getNota(), linea.getValor()))
+				.toList();
 	}
 
 }

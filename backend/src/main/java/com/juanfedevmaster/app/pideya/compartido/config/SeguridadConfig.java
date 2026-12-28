@@ -35,6 +35,8 @@ public class SeguridadConfig {
 				.authorizeHttpRequests(rutas -> rutas
 						// Sin esto, un error interno se convierte en 401 o 403 al pasar por /error
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						// Así termina una respuesta SSE. La petición ya se autorizó al entrar
+						.dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/salud").permitAll()
 						.requestMatchers(HttpMethod.GET, RUTAS_SWAGGER).permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sesiones", "/api/recuperaciones",
