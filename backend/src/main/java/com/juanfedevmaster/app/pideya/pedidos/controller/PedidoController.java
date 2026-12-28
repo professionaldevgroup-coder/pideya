@@ -1,12 +1,16 @@
 package com.juanfedevmaster.app.pideya.pedidos.controller;
 
 import com.juanfedevmaster.app.pideya.acceso.service.UsuarioAutenticado;
+import com.juanfedevmaster.app.pideya.carrito.dto.RepeticionResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.CancelacionRequest;
+import com.juanfedevmaster.app.pideya.pedidos.dto.MisPedidosResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PagoRequest;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoRequest;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.RepeticionRequest;
 import com.juanfedevmaster.app.pideya.pedidos.service.CompraService;
 import com.juanfedevmaster.app.pideya.pedidos.service.PedidoService;
+import com.juanfedevmaster.app.pideya.pedidos.service.RepeticionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -38,9 +43,13 @@ public class PedidoController {
 
 	private final PedidoService pedidoService;
 
-	public PedidoController(CompraService compraService, PedidoService pedidoService) {
+	private final RepeticionService repeticionService;
+
+	public PedidoController(CompraService compraService, PedidoService pedidoService,
+			RepeticionService repeticionService) {
 		this.compraService = compraService;
 		this.pedidoService = pedidoService;
+		this.repeticionService = repeticionService;
 	}
 
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -88,6 +97,39 @@ public class PedidoController {
 	public PedidoResponse pagar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
 			@Valid @RequestBody PagoRequest datos) {
 		return compraService.pagar(usuario.getId(), id, datos);
+	}
+
+	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "Mis pedidos",
+			description = "De 10 en 10. Primero los que están en curso y después los terminados.")
+	@ApiResponse(responseCode = "200", description = "Página de pedidos. Vacía si es mayor que la última")
+	@ApiResponse(responseCode = "400", description = "La página no es un número mayor que cero",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	public MisPedidosResponse listar(@AuthenticationPrincipal UsuarioAutenticado usuario,
+			@RequestParam(defaultValue = "1") int pagina) {
+		return pedidoService.listar(usuario.getId(), pagina);
+	}
+
+	@PostMapping(path = "/{id}/repeticiones", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "Repetir un pedido",
+			description = "Reemplaza el carrito con los productos disponibles de un pedido entregado o cancelado, "
+					+ "a precios actuales y sin cupón. No crea un pedido ni cobra.")
+	@ApiResponse(responseCode = "200", description = "Carrito reemplazado. Dice qué faltó y qué cambió de precio")
+	@ApiResponse(responseCode = "400", description = "Falta la dirección",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "404", description = "El pedido o la dirección no existen o son de otro cliente",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "409",
+			description = "El pedido no ha terminado, restaurante suspendido, nada disponible, sin cobertura o "
+					+ "el carrito tiene productos y falta confirmar. El carrito no cambia",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	public RepeticionResponse repetir(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+			@Valid @RequestBody RepeticionRequest datos) {
+		return repeticionService.repetir(usuario.getId(), id, datos);
 	}
 
 	@GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)

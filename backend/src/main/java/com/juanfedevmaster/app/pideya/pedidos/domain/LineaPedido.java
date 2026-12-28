@@ -43,6 +43,10 @@ public class LineaPedido {
 				&& precio.compareTo(otra.precio) == 0 && cantidad == otra.cantidad && nota.equals(otra.nota);
 	}
 
+	public Long getProductoId() {
+		return productoId;
+	}
+
 	public String getNombreProducto() {
 		return nombreProducto;
 	}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useCliente } from '../../compartido/clienteContext.ts'
 import AgregarProducto from '../carrito/AgregarProducto.tsx'
 import BarraCarrito from '../carrito/BarraCarrito.tsx'
@@ -12,15 +12,11 @@ import { useDatos } from './useDatos.ts'
 
 function MenuRestaurantePage() {
   const id = Number(useParams().id)
-  const [parametros] = useSearchParams()
-  const direccionPedida = parametros.get('direccion')
-  const { datos: direcciones, error } = useCliente().direcciones
-  // La principal llega de primera
-  const direccion = direcciones?.find((d) => String(d.id) === direccionPedida) ?? direcciones?.[0]
+  const { direcciones: { datos: direcciones, error }, direccion } = useCliente()
 
   return (
     <main className="restaurante">
-      <Link className="restaurante-volver" to={direccion ? `/cliente?direccion=${direccion.id}` : '/cliente'}>
+      <Link className="restaurante-volver" to="/cliente">
         Volver a los restaurantes
       </Link>
       {!Number.isSafeInteger(id) && <p className="pagina acceso-error" role="alert">El restaurante no existe</p>}

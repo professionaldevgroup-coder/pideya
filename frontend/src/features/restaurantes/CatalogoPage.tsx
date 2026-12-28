@@ -1,6 +1,6 @@
 import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { useCliente } from '../../compartido/clienteContext.ts'
 import BotonPrimeraDireccion from './BotonPrimeraDireccion.tsx'
 import { listarCatalogo, type CatalogoResponse } from './catalogoApi.ts'
@@ -11,13 +11,10 @@ import { TIPO_COMIDA } from './tiposComida.ts'
 import { useDatos } from './useDatos.ts'
 
 function CatalogoPage() {
-  const { direcciones: consulta, busqueda, setBusqueda } = useCliente()
+  const { direcciones: consulta, direccion, busqueda, setBusqueda } = useCliente()
   const { datos: direcciones, error, recargar } = consulta
-  const [parametros] = useSearchParams()
   const [tipo, setTipo] = useState<TipoComida | null>(null)
   const [soloAbiertos, setSoloAbiertos] = useState(false)
-  // La principal llega de primera
-  const direccion = direcciones?.find((d) => String(d.id) === parametros.get('direccion')) ?? direcciones?.[0]
 
   function limpiar() {
     setBusqueda('')
@@ -117,28 +114,28 @@ function Restaurantes({ direccionId, busqueda, tipo, soloAbiertos, onLimpiar }: 
   const sinVerificar = visibles.filter((r) => r.estadoCobertura === 'SIN_VERIFICAR')
   return (
     <>
-      <Lista restaurantes={verificados} direccionId={direccionId} />
+      <Lista restaurantes={verificados} />
       {sinVerificar.length > 0 && (
         <>
           <p className="acceso-aviso" role="alert">
             No pudimos verificar la cobertura de estos restaurantes. Intenta más tarde.
           </p>
           {reintentar}
-          <Lista restaurantes={sinVerificar} direccionId={direccionId} />
+          <Lista restaurantes={sinVerificar} />
         </>
       )}
     </>
   )
 }
 
-function Lista({ restaurantes, direccionId }: { restaurantes: CatalogoResponse[]; direccionId: number }) {
+function Lista({ restaurantes }: { restaurantes: CatalogoResponse[] }) {
   return (
     <ul className="catalogo-lista">
       {restaurantes.map((restaurante) => (
         <li key={restaurante.id}>
           <FichaRestaurante restaurante={restaurante} titulo={
             <h3>
-              <Link to={`/cliente/restaurantes/${restaurante.id}?direccion=${direccionId}`}>{restaurante.nombre}</Link>
+              <Link to={`/cliente/restaurantes/${restaurante.id}`}>{restaurante.nombre}</Link>
             </h3>
           } />
         </li>

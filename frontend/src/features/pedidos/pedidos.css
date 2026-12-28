@@ -104,3 +104,52 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+.pedidos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedidos-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.pedidos-lista li > div {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.pedidos-lista h3,
+.pedidos-lista p {
+  margin: 0;
+}
+
+.pedidos-lista h3 a {
+  display: inline-block;
+  padding: var(--espacio-2) 0;
+  min-height: 44px;
+}
+
+.pedidos-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-4);
+  margin-top: var(--espacio-4);
+}
+
+.pedidos-paginas a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}

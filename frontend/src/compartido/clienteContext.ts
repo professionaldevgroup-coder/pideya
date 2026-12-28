@@ -10,6 +10,9 @@ export interface Consulta<T> {
 
 export interface Cliente {
   direcciones: Consulta<DireccionResponse[]>
+  /** La elegida para pedir, igual en toda la aplicación. Sin direcciones registradas no hay ninguna. */
+  direccion: DireccionResponse | undefined
+  elegirDireccion: (id: number) => void
   carrito: {
     datos: CarritoResponse | null
     error: string | null

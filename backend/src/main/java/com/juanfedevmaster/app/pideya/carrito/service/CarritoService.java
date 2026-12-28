@@ -5,9 +5,12 @@ import com.juanfedevmaster.app.pideya.carrito.domain.EstadoLinea;
 import com.juanfedevmaster.app.pideya.carrito.domain.LineaCarrito;
 import com.juanfedevmaster.app.pideya.carrito.dto.AceptacionPrecioRequest;
 import com.juanfedevmaster.app.pideya.carrito.dto.AgregarProductoRequest;
+import com.juanfedevmaster.app.pideya.carrito.dto.CambioPrecioResponse;
 import com.juanfedevmaster.app.pideya.carrito.dto.CarritoResponse;
 import com.juanfedevmaster.app.pideya.carrito.dto.LineaCarritoResponse;
 import com.juanfedevmaster.app.pideya.carrito.dto.LineaRequest;
+import com.juanfedevmaster.app.pideya.carrito.dto.ProductoRepetidoDto;
+import com.juanfedevmaster.app.pideya.carrito.dto.RepeticionResponse;
 import com.juanfedevmaster.app.pideya.carrito.repository.CarritoRepository;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
@@ -22,10 +25,13 @@ import com.juanfedevmaster.app.pideya.restaurantes.dto.RestauranteCarritoDto;
 import com.juanfedevmaster.app.pideya.restaurantes.service.MenuService;
 import com.juanfedevmaster.app.pideya.restaurantes.service.RestauranteService;
 import java.math.BigDecimal;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 /**
@@ -123,6 +129,56 @@ public class CarritoService {
 		return respuesta(guardar(carrito));
 	}
 
+	/**
+	 * Deja el carrito solo con los productos disponibles, a precio actual y sin cupón. Se guarda de una sola vez:
+	 * si algo impide hacerlo, el carrito no cambia.
+	 */
+	public RepeticionResponse reemplazar(Long usuarioId, Long restauranteId, Long direccionId,
+			List<ProductoRepetidoDto> anteriores, boolean confirmado) {
+		RestauranteCarritoDto restaurante = restauranteService.consultarParaCarrito(restauranteId);
+		if (!restaurante.activo()) {
+			throw new ConflictoException("producto", restaurante.nombre() + " no está recibiendo pedidos");
+		}
+		Map<Long, ProductoCarritoDto> actuales = menuService.consultarProductos(
+				anteriores.stream().map(ProductoRepetidoDto::productoId).filter(Objects::nonNull).toList());
+		Carrito nuevo = new Carrito(usuarioId, restauranteId);
+		Set<String> noAgregados = new LinkedHashSet<>();
+		Set<CambioPrecioResponse> cambiosPrecio = new LinkedHashSet<>();
+		for (ProductoRepetidoDto anterior : anteriores) {
+			ProductoCarritoDto producto = actuales.get(anterior.productoId());
+			if (producto == null || !producto.disponible()) {
+				noAgregados.add(producto == null ? anterior.nombre() : producto.nombre());
+				continue;
+			}
+			if (!nuevo.agregar(producto.id(), producto.nombre(), producto.precio(), anterior.cantidad(),
+					anterior.nota())) {
+				throw cantidadExcedida();
+			}
+			if (producto.precio().compareTo(anterior.precioPagado()) != 0) {
+				cambiosPrecio.add(new CambioPrecioResponse(producto.nombre(), anterior.precioPagado(),
+						producto.precio()));
+			}
+		}
+		if (nuevo.getLineas().isEmpty()) {
+			throw new ConflictoException("producto",
+					"No hay nada para agregar. No están disponibles: " + String.join(", ", noAgregados) + ".");
+		}
+		validarCobertura(usuarioId, direccionId, restaurante);
+
+		Carrito carrito = carritoRepository.findByUsuarioId(usuarioId).orElse(null);
+		if (carrito == null) {
+			guardar(nuevo);
+		} else {
+			if (!carrito.getLineas().isEmpty() && !confirmado) {
+				throw new ConflictoException("reemplazar",
+						"Tu carrito tiene productos. Si continúas, se reemplazarán por los de este pedido.");
+			}
+			carrito.reemplazarPor(nuevo);
+			guardar(carrito);
+		}
+		return new RepeticionResponse(List.copyOf(noAgregados), List.copyOf(cambiosPrecio));
+	}
+
 	public void vaciar(Long usuarioId) {
 		carritoRepository.findByUsuarioId(usuarioId).ifPresent(carritoRepository::delete);
 	}
@@ -166,7 +222,7 @@ public class CarritoService {
 	Carrito guardar(Carrito carrito) {
 		try {
 			return carritoRepository.save(carrito);
-		} catch (DataIntegrityViolationException e) {
+		} catch (DataIntegrityViolationException | OptimisticLockingFailureException e) {
 			// Otra petición del mismo cliente guardó antes
 			throw new ConflictoException("carrito", "Tu carrito cambió mientras tanto. Intenta de nuevo.");
 		}

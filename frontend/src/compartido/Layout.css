@@ -58,7 +58,7 @@
 }
 
 .cabecera-busqueda {
-  flex: 1 1 13rem;
+  flex: 1 1 9rem;
   background: var(--color-blanco);
   color: var(--color-morado);
 }
@@ -87,7 +87,7 @@
 
 .cabecera-menu nav a,
 .cabecera-menu nav button {
-  padding: 0.625rem var(--espacio-3);
+  padding: 0.625rem var(--espacio-2);
   border-radius: var(--radio);
   background: none;
   color: var(--color-blanco);

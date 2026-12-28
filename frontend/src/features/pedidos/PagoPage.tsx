@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { ErrorApi } from '../../api/http.ts'
+import { useCliente } from '../../compartido/clienteContext.ts'
 import CampoTexto from '../acceso/CampoTexto.tsx'
 import { useEnvio } from '../acceso/useEnvio.ts'
 import { enPesos } from '../restaurantes/formatos.ts'
@@ -53,7 +54,15 @@ function FormularioPago({ pedido }: { pedido: PedidoResponse }) {
   const [titular, setTitular] = useState('')
   const [vencimiento, setVencimiento] = useState('')
   const [codigo, setCodigo] = useState('')
-  const resumen = `/cliente/resumen${pedido.direccionId === null ? '' : `?direccion=${pedido.direccionId}`}`
+  const { elegirDireccion } = useCliente()
+  const resumen = '/cliente/resumen'
+
+  /** El resumen se muestra con la dirección de este pedido. */
+  function elegirLaDelPedido() {
+    if (pedido.direccionId !== null) {
+      elegirDireccion(pedido.direccionId)
+    }
+  }
 
   async function pagar() {
     try {
@@ -61,6 +70,7 @@ function FormularioPago({ pedido }: { pedido: PedidoResponse }) {
     } catch (causa) {
       // Algo cambió: el cliente tiene que ver el resumen nuevo antes de pagar
       if (causa instanceof ErrorApi && causa.estado === 409) {
+        elegirLaDelPedido()
         await navegar(resumen, { replace: true, state: { aviso: causa.message } })
         return ''
       }
@@ -86,7 +96,7 @@ function FormularioPago({ pedido }: { pedido: PedidoResponse }) {
         <button type="submit" disabled={enviando}>
           {enviando ? 'Procesando el pago…' : `Pagar ${enPesos(pedido.total)}`}
         </button>
-        <Link to={resumen}>Volver al resumen</Link>
+        <Link to={resumen} onClick={elegirLaDelPedido}>Volver al resumen</Link>
       </form>
       <div className="pago-pruebas">
         <p><strong>El pago es simulado. No uses una tarjeta real.</strong></p>

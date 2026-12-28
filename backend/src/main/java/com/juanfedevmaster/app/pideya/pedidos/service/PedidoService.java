@@ -1,6 +1,8 @@
 package com.juanfedevmaster.app.pideya.pedidos.service;
 
+import com.juanfedevmaster.app.pideya.carrito.dto.ProductoRepetidoDto;
 import com.juanfedevmaster.app.pideya.carrito.service.CarritoService;
+import com.juanfedevmaster.app.pideya.compartido.error.DatoInvalidoException;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.EstadoCambiadoException;
 import com.juanfedevmaster.app.pideya.compartido.error.NoEncontradoException;
@@ -15,7 +17,11 @@ import com.juanfedevmaster.app.pideya.pedidos.domain.ResponsableCancelacion;
 import com.juanfedevmaster.app.pideya.pedidos.dto.CambioEstadoResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.CancelacionResponse;
 import com.juanfedevmaster.app.pideya.pedidos.dto.LineaPedidoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.MisPedidosResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoFilaDto;
+import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoRepetibleDto;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
+import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResumenResponse;
 import com.juanfedevmaster.app.pideya.pedidos.repository.PedidoRepository;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.PuntoDto;
 import com.juanfedevmaster.app.pideya.tarifas.service.CuponService;
@@ -26,6 +32,8 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +43,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class PedidoService {
 
 	private static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
+
+	private static final int POR_PAGINA = 10;
+
+	private static final int PAGINA_MAXIMA = 1_000_000;
 
 	private final PedidoRepository pedidoRepository;
 
@@ -61,6 +73,33 @@ public class PedidoService {
 	@Transactional(readOnly = true)
 	public PedidoResponse consultar(Long usuarioId, Long id) {
 		return respuesta(pedidoRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow(this::inexistente));
+	}
+
+	@Transactional(readOnly = true)
+	public MisPedidosResponse listar(Long usuarioId, int pagina) {
+		if (pagina < 1) {
+			throw new DatoInvalidoException("pagina", "La página no existe");
+		}
+		// Con un número enorme, la posición en la base se desbordaría
+		int indice = Math.min(pagina, PAGINA_MAXIMA) - 1;
+		Page<PedidoFilaDto> filas = pedidoRepository.delCliente(usuarioId, PageRequest.of(indice, POR_PAGINA));
+		return new MisPedidosResponse(filas.stream()
+				.map(fila -> new PedidoResumenResponse(fila.id(), fila.estado(), fila.restauranteNombre(),
+						LocalDateTime.ofInstant(fila.creadoEn(), BOGOTA), fila.total()))
+				.toList(), pagina, filas.getTotalPages());
+	}
+
+	@Transactional(readOnly = true)
+	public PedidoRepetibleDto consultarParaRepetir(Long usuarioId, Long id) {
+		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow(this::inexistente);
+		EstadoPedido estado = pedido.getEstado();
+		if (estado != EstadoPedido.ENTREGADO && estado != EstadoPedido.CANCELADO) {
+			throw new EstadoCambiadoException("Solo puedes repetir pedidos entregados o cancelados.", estado.name());
+		}
+		return new PedidoRepetibleDto(pedido.getContenido().restauranteId(), pedido.getLineas().stream()
+				.map(linea -> new ProductoRepetidoDto(linea.getProductoId(), linea.getNombreProducto(),
+						linea.getPrecio(), linea.getCantidad(), linea.getNota()))
+				.toList());
 	}
 
 	/** Un cliente tiene máximo un pedido sin pagar: si ya existe, se actualiza. */
