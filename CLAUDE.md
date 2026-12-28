@@ -77,7 +77,7 @@ Al terminar de verificar, detén el backend y el frontend que hayas levantado, p
 ### Roles
 - **Cliente:** busca, pide, paga, sigue su pedido y califica.
 - **Restaurante:** gestiona su menú y horario, y atiende solo sus propios pedidos.
-- **Administrador:** gestiona restaurantes, usuarios, cupones, tarifas, simulación y reportes.
+- **Administrador:** gestiona restaurantes, usuarios, cupones, tarifas y reportes.
  
 El domiciliario no es un usuario: la moto la mueve el sistema.
  
@@ -136,7 +136,7 @@ Cada cambio se guarda con fecha y hora. Cancelar un pedido ya pagado genera reem
 - De 1 a 5, una sola vez por pedido y solo si fue entregado.
  
 ### Valores configurables
-No los escribas fijos en el código. Estos son sus valores iniciales:
+No los escribas fijos en el código. El administrador cambia las tarifas y la cobertura; los demás se configuran con variables de entorno. Estos son sus valores iniciales:
  
 | Valor | Inicial |
 |---|---|
@@ -144,7 +144,7 @@ No los escribas fijos en el código. Estos son sus valores iniciales:
 | Tarifa adicional | $1.000 por cada km adicional o fracción |
 | Cobertura máxima | 8 km de ruta, inclusive |
 | Tiempo para que el restaurante responda | 5 minutos desde el pago |
-| Expiración de sesión | 30 minutos sin actividad |
+| Expiración de sesión | 2 horas sin actividad |
 | Velocidad de la moto | 30 km/h, acelerada 10 veces |
 | Envío de la posición | Cada 2 segundos |
  
@@ -204,6 +204,7 @@ Los mockups de `docs/design/` son la referencia visual. Los datos siempre salen 
  
 ### Seguridad
 - Sesión en cookie `HttpOnly`, que también funciona con SSE, y protección CSRF activa.
+- Las páginas que se actualizan solas (pedidos del restaurante y pedido del cliente) cuentan como actividad: la sesión no expira mientras consultan.
 - El prefijo de la ruta valida el rol y el servicio valida el propietario del recurso: nadie ve ni cambia datos de otro usuario.
 - Contraseñas con hash PBKDF2 (`Pbkdf2PasswordEncoder` de Spring Security, SHA-256, 310.000 iteraciones). No cambies el algoritmo: invalidaría las contraseñas guardadas. Sin claves, contraseñas ni datos personales en el código o en los logs.
 - Las variables nuevas se documentan en `.env.example`, sin valores reales. No leas ni modifiques `.env`.

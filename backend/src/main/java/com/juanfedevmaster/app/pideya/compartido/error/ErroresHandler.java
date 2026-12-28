@@ -40,6 +40,13 @@ public class ErroresHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail estadoCambiado(EstadoCambiadoException ex) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+		problema.setProperty("estadoActual", ex.getEstadoActual());
+		return problema;
+	}
+
+	@ExceptionHandler
 	ProblemDetail noEncontrado(NoEncontradoException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 	}

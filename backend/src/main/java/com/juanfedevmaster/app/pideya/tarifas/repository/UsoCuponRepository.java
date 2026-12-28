@@ -7,4 +7,6 @@ public interface UsoCuponRepository extends JpaRepository<UsoCupon, Long> {
 
 	boolean existsByCuponIdAndUsuarioId(Long cuponId, Long usuarioId);
 
+	void deleteByPedidoId(Long pedidoId);
+
 }

@@ -128,6 +128,12 @@ public class CuponService {
 		usoCuponRepository.save(new UsoCupon(cuponId, usuarioId, pedidoId));
 	}
 
+	/** El cliente lo puede usar otra vez mientras siga vigente. No hace nada si el pedido no usó un cupón. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void devolverUso(Long pedidoId) {
+		usoCuponRepository.deleteByPedidoId(pedidoId);
+	}
+
 	private Optional<String> motivoRechazo(Cupon cupon, Long usuarioId, BigDecimal subtotal) {
 		// Va antes del estado: a quien ya lo usó no le sirve saber que además se agotó
 		boolean yaUsado = usoCuponRepository.existsByCuponIdAndUsuarioId(cupon.getId(), usuarioId);

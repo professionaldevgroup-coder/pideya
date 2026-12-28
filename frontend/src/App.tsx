@@ -14,6 +14,7 @@ import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
 import ComprobantePage from './features/pedidos/ComprobantePage.tsx'
 import PagoPage from './features/pedidos/PagoPage.tsx'
+import PedidosRestaurantePage from './features/pedidos/PedidosRestaurantePage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
 import MenuRestaurantePage from './features/restaurantes/MenuRestaurantePage.tsx'
@@ -53,6 +54,10 @@ function RutasConSesion() {
             element={<RutaProtegida rol="CLIENTE"><DireccionesPage /></RutaProtegida>}
           />
           <Route path="/restaurante" element={<RutaProtegida rol="RESTAURANTE"><MiRestaurantePage /></RutaProtegida>} />
+          <Route
+            path="/restaurante/pedidos"
+            element={<RutaProtegida rol="RESTAURANTE"><PedidosRestaurantePage /></RutaProtegida>}
+          />
           <Route
             path="/administracion"
             element={<RutaProtegida rol="ADMINISTRADOR"><AdministracionPage /></RutaProtegida>}

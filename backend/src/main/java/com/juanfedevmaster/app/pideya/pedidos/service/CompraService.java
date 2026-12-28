@@ -5,6 +5,7 @@ import com.juanfedevmaster.app.pideya.carrito.dto.ResumenResponse;
 import com.juanfedevmaster.app.pideya.carrito.service.ResumenService;
 import com.juanfedevmaster.app.pideya.compartido.error.ConflictoException;
 import com.juanfedevmaster.app.pideya.compartido.error.DatoInvalidoException;
+import com.juanfedevmaster.app.pideya.compartido.error.EstadoCambiadoException;
 import com.juanfedevmaster.app.pideya.compartido.error.PagoRechazadoException;
 import com.juanfedevmaster.app.pideya.compartido.error.ServicioNoDisponibleException;
 import com.juanfedevmaster.app.pideya.direcciones.domain.Direccion;
@@ -69,7 +70,7 @@ public class CompraService {
 	public PedidoResponse pagar(Long usuarioId, Long id, PagoRequest datos) {
 		PedidoResponse pedido = pedidoService.consultar(usuarioId, id);
 		if (pedido.estado() != EstadoPedido.CREADO) {
-			return pedido;
+			return yaPagado(pedido);
 		}
 		if (YearMonth.parse(datos.vencimiento(), MES_Y_ANIO).isBefore(YearMonth.now(reloj.withZone(BOGOTA)))) {
 			throw new DatoInvalidoException("vencimiento", "La tarjeta está vencida");
@@ -81,7 +82,7 @@ public class CompraService {
 			// Una petición simultánea pudo pagarlo, y por eso el carrito ya está vacío
 			PedidoResponse actual = pedidoService.consultar(usuarioId, id);
 			if (actual.estado() != EstadoPedido.CREADO) {
-				return actual;
+				return yaPagado(actual);
 			}
 			throw e;
 		}
@@ -90,7 +91,16 @@ public class CompraService {
 		if (cobrado.estado() == EstadoPedido.CREADO) {
 			throw pagoFallido(cobrado.pagos().getLast());
 		}
-		return cobrado;
+		return yaPagado(cobrado);
+	}
+
+	/** El cliente pudo cancelarlo, incluso mientras se pagaba. */
+	private PedidoResponse yaPagado(PedidoResponse pedido) {
+		if (pedido.estado() == EstadoPedido.CANCELADO) {
+			throw new EstadoCambiadoException("Este pedido está cancelado. No se hizo ningún cobro nuevo.",
+					pedido.estado().name());
+		}
+		return pedido;
 	}
 
 	/** Valida todo otra vez con los datos de este momento. El total es el que vio el cliente. */

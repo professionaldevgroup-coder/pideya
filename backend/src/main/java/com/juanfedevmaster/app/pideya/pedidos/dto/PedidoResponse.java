@@ -1,6 +1,7 @@
 package com.juanfedevmaster.app.pideya.pedidos.dto;
 
 import com.juanfedevmaster.app.pideya.pagos.dto.PagoResponse;
+import com.juanfedevmaster.app.pideya.pagos.dto.ReembolsoResponse;
 import com.juanfedevmaster.app.pideya.pedidos.domain.EstadoPedido;
 import com.juanfedevmaster.app.pideya.restaurantes.dto.PuntoDto;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,5 +31,11 @@ public record PedidoResponse(
 		@Schema(description = "En orden, del más antiguo al más reciente")
 		List<CambioEstadoResponse> cambiosEstado,
 		@Schema(description = "Intentos que llegaron a la pasarela, en orden")
-		List<PagoResponse> pagos) {
+		List<PagoResponse> pagos,
+		@Schema(description = "Si el cliente lo puede cancelar en este momento")
+		boolean cancelable,
+		@Schema(description = "Nulo si no se canceló", nullable = true)
+		CancelacionResponse cancelacion,
+		@Schema(description = "Nulo si no se canceló o nunca se pagó", nullable = true)
+		ReembolsoResponse reembolso) {
 }

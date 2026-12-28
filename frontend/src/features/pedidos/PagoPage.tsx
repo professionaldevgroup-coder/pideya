@@ -5,6 +5,7 @@ import CampoTexto from '../acceso/CampoTexto.tsx'
 import { useEnvio } from '../acceso/useEnvio.ts'
 import { enPesos } from '../restaurantes/formatos.ts'
 import { useDatos } from '../restaurantes/useDatos.ts'
+import CancelarPedido from './CancelarPedido.tsx'
 import DetallePedido from './DetallePedido.tsx'
 import { consultarPedido, pagarPedido, type PedidoResponse } from './pedidosApi.ts'
 import '../carrito/carrito.css'
@@ -13,6 +14,7 @@ import './pedidos.css'
 function PagoPage() {
   const { id = '' } = useParams()
   const { datos: pedido, error, recargar } = useDatos((signal) => consultarPedido(id, signal))
+  const [aviso, setAviso] = useState<string | null>(null)
 
   if (pedido && pedido.estado !== 'CREADO') {
     return <Navigate to={`/cliente/pedidos/${pedido.id}`} replace />
@@ -20,6 +22,7 @@ function PagoPage() {
   return (
     <main className="pagina resumen-pagina">
       <h1>Pagar el pedido</h1>
+      {aviso && <p className="acceso-aviso" role="alert">{aviso}</p>}
       {error && (
         <>
           <p className="acceso-error" role="alert">{error}</p>
@@ -30,7 +33,13 @@ function PagoPage() {
       {!error && pedido && (
         <div className="pago-columnas">
           <DetallePedido pedido={pedido} />
-          <FormularioPago pedido={pedido} />
+          <div>
+            <FormularioPago pedido={pedido} />
+            <CancelarPedido pedido={pedido} onCambio={(nuevoAviso) => {
+              setAviso(nuevoAviso)
+              recargar()
+            }} />
+          </div>
         </div>
       )}
     </main>

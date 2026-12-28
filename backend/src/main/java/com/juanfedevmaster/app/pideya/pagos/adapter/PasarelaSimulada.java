@@ -33,9 +33,18 @@ class PasarelaSimulada implements PasarelaPagosService {
 			case RECHAZADA -> RespuestaPasarela.rechazada("El banco rechazó la tarjeta. Prueba con otra.");
 			case SIN_FONDOS -> RespuestaPasarela.rechazada("La tarjeta no tiene fondos suficientes. Prueba con otra.");
 			case SIN_RESPUESTA -> throw sinRespuesta();
-			default -> RespuestaPasarela.aprobada(
-					UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
+			default -> RespuestaPasarela.aprobada(nuevoNumero());
 		};
+	}
+
+	/** Siempre se aprueba. */
+	@Override
+	public String reembolsar(String numeroAprobacion, BigDecimal valor) {
+		return nuevoNumero();
+	}
+
+	private String nuevoNumero() {
+		return UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
 	}
 
 	private ServicioNoDisponibleException sinRespuesta() {

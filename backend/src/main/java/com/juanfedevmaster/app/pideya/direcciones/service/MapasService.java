@@ -24,4 +24,11 @@ public interface MapasService {
 	 */
 	List<Optional<BigDecimal>> distanciasDeRuta(List<Punto> origenes, Punto destino);
 
+	/**
+	 * Los puntos de la ruta por las vías, en orden y al menos dos.
+	 *
+	 * @throws ServicioNoDisponibleException si el servicio externo falla, tarda demasiado o no hay ruta
+	 */
+	List<Punto> ruta(Punto origen, Punto destino);
+
 }

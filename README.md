@@ -62,7 +62,7 @@ Ofrecer una aplicación realista sobre la cual practicar técnicas de pruebas de
 | Pedidos | Aceptación, rechazo, avance de estados, cancelación e historial |
 | Seguimiento | Moto en el mapa, tiempo restante y entrega automática |
 | Notificaciones y calificaciones | Avisos dentro de la aplicación, puntaje y comentarios |
-| Administración | Restaurantes, usuarios, cupones, tarifas, simulación y reportes |
+| Administración | Restaurantes, usuarios, cupones, tarifas y reportes |
  
 ## Stack tecnológico
  
@@ -303,7 +303,7 @@ flowchart TB
     usuariosS --> correoA
     usuariosS --> repos
     catalogoS --> repos
-    simuladorS --> repos
+    simuladorS --> pedidosS
     pedidosS --> repos
     pedidosS --> tarifasS
     pedidosS --> mapasA
@@ -356,7 +356,7 @@ El cliente solo puede cancelar antes de que inicie la preparación. Si el pedido
  
 ### Valores iniciales
  
-El administrador o la configuración pueden cambiarlos.
+El administrador cambia las tarifas y la cobertura. Los demás, incluida la velocidad de la moto, se cambian con las variables de entorno de `.env.example`.
  
 | Valor | Inicial |
 |---|---|
@@ -364,9 +364,12 @@ El administrador o la configuración pueden cambiarlos.
 | Tarifa adicional | $1.000 por cada km adicional o fracción |
 | Cobertura máxima | 8 km de ruta, inclusive |
 | Tiempo para que el restaurante responda | 5 minutos desde el pago |
-| Expiración de sesión | 30 minutos sin actividad |
+| Expiración de sesión | 2 horas sin actividad |
 | Tiempo de preparación estimado | 20 minutos, igual para todos los restaurantes |
 | Velocidad de la moto | 30 km/h, acelerada 10 veces |
+| Envío de la posición de la moto | Cada 2 segundos |
+
+La sesión no expira mientras estén abiertas las páginas que se actualizan solas, la lista de pedidos del restaurante y un pedido en curso del cliente, porque cada consulta cuenta como actividad.
  
 ### Costo de envío
  

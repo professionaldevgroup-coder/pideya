@@ -18,6 +18,7 @@ const ENLACES: Record<Rol, { ruta: string; texto: string }[]> = {
     { ruta: '/perfil', texto: 'Mi cuenta' },
   ],
   RESTAURANTE: [
+    { ruta: '/restaurante/pedidos', texto: 'Pedidos' },
     { ruta: '/restaurante', texto: 'Mi restaurante' },
     { ruta: '/perfil', texto: 'Mi cuenta' },
   ],

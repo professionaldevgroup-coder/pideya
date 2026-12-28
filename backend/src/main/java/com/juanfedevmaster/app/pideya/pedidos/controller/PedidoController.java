@@ -1,6 +1,7 @@
 package com.juanfedevmaster.app.pideya.pedidos.controller;
 
 import com.juanfedevmaster.app.pideya.acceso.service.UsuarioAutenticado;
+import com.juanfedevmaster.app.pideya.pedidos.dto.CancelacionRequest;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PagoRequest;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoRequest;
 import com.juanfedevmaster.app.pideya.pedidos.dto.PedidoResponse;
@@ -24,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(path = "/api/cliente/pedidos")
-@Tag(name = "Pedidos del cliente", description = "Crear, pagar y consultar los pedidos propios")
+@Tag(name = "Pedidos del cliente", description = "Crear, pagar, consultar y cancelar los pedidos propios")
 @ApiResponse(responseCode = "401", description = "No hay sesión",
 		content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 				schema = @Schema(implementation = ProblemDetail.class)))
@@ -78,7 +79,7 @@ public class PedidoController {
 	@ApiResponse(responseCode = "404", description = "El pedido no existe o es de otro cliente",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
-	@ApiResponse(responseCode = "409", description = "El pedido cambió o ya no se puede pedir. No se cobró",
+	@ApiResponse(responseCode = "409", description = "El pedido cambió, está cancelado o ya no se puede pedir. No se cobró",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
 	@ApiResponse(responseCode = "503", description = "La pasarela no respondió o no se pudo verificar la cobertura. No se cobró",
@@ -90,13 +91,34 @@ public class PedidoController {
 	}
 
 	@GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@Operation(summary = "Consultar un pedido", description = "Incluye sus cambios de estado y sus intentos de pago.")
+	@Operation(summary = "Consultar un pedido", description = "Incluye sus cambios de estado, sus intentos de pago, quién lo canceló y el reembolso.")
 	@ApiResponse(responseCode = "200", description = "Pedido")
 	@ApiResponse(responseCode = "404", description = "El pedido no existe o es de otro cliente",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
 	public PedidoResponse consultar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id) {
 		return pedidoService.consultar(usuario.getId(), id);
+	}
+
+	@PostMapping(path = "/{id}/cancelaciones", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "Cancelar un pedido",
+			description = "Antes de la preparación. Si estaba pagado, reembolsa el total y devuelve el cupón.")
+	@ApiResponse(responseCode = "200", description = "Pedido cancelado")
+	@ApiResponse(responseCode = "400", description = "Falta el estado que vio el cliente",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "404", description = "El pedido no existe o es de otro cliente",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "409", description = "El pedido cambió o ya no se puede cancelar. Incluye estadoActual",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "503", description = "La pasarela no respondió. El pedido no se canceló",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	public PedidoResponse cancelar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable Long id,
+			@Valid @RequestBody CancelacionRequest datos) {
+		return pedidoService.cancelar(usuario.getId(), id, datos.estado());
 	}
 
 }
