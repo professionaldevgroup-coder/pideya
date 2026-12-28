@@ -1,0 +1,62 @@
+.cabecera-notificaciones {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--radio);
+  color: var(--color-blanco);
+}
+
+.cabecera-notificaciones span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--color-amarillo);
+  color: var(--color-texto);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.notificaciones-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: var(--espacio-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificaciones-lista button {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+  padding: var(--espacio-3);
+  border: 2px solid var(--color-morado);
+  border-radius: var(--radio);
+  background: var(--color-lila);
+  color: var(--color-texto);
+  text-align: left;
+}
+
+.notificaciones-lista button.leida {
+  border: 1px solid var(--color-borde);
+  background: var(--color-blanco);
+}
+
+.notificaciones-lista button > span {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notificaciones-lista button:not(.leida) .notificaciones-mensaje {
+  font-weight: 800;
+}

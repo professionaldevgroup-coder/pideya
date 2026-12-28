@@ -60,14 +60,18 @@ public class PedidoService {
 
 	private final Clock reloj;
 
+	private final AvisoPedidoService avisoPedidoService;
+
 	public PedidoService(PedidoRepository pedidoRepository, PagoService pagoService, CuponService cuponService,
-			CarritoService carritoService, CancelacionService cancelacionService, Clock reloj) {
+			CarritoService carritoService, CancelacionService cancelacionService, Clock reloj,
+			AvisoPedidoService avisoPedidoService) {
 		this.pedidoRepository = pedidoRepository;
 		this.pagoService = pagoService;
 		this.cuponService = cuponService;
 		this.carritoService = carritoService;
 		this.cancelacionService = cancelacionService;
 		this.reloj = reloj;
+		this.avisoPedidoService = avisoPedidoService;
 	}
 
 	@Transactional(readOnly = true)
@@ -136,6 +140,7 @@ public class PedidoService {
 		}
 		if (pagoService.cobrar(id, contenido.total(), tarjeta).resultado() == ResultadoPago.APROBADO) {
 			pedido.pagar(ahora());
+			avisoPedidoService.avisar(pedido);
 			if (cuponId != null) {
 				cuponService.registrarUso(cuponId, usuarioId, id);
 			}

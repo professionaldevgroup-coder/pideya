@@ -147,6 +147,11 @@ public class RestauranteService {
 		return buscarPropio(usuarioId).getId();
 	}
 
+	@Transactional(readOnly = true)
+	public Long consultarIdUsuario(Long restauranteId) {
+		return buscar(restauranteId).getUsuarioId();
+	}
+
 	public MiRestauranteResponse guardarHorario(Long usuarioId, HorarioRequest horario) {
 		Restaurante restaurante = buscarPropio(usuarioId);
 		Map<DiaSemana, Franja> franjas = new EnumMap<>(DiaSemana.class);

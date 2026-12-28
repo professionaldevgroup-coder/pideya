@@ -150,6 +150,10 @@ public class Pedido {
 		return id;
 	}
 
+	public Long getUsuarioId() {
+		return usuarioId;
+	}
+
 	public EstadoPedido getEstado() {
 		return estado;
 	}

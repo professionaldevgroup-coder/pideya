@@ -1,10 +1,14 @@
 package com.juanfedevmaster.app.pideya.compartido.config;
 
+import com.juanfedevmaster.app.pideya.acceso.controller.ActividadSesionFilter;
 import com.juanfedevmaster.app.pideya.acceso.controller.SesionVigenteFilter;
 import com.juanfedevmaster.app.pideya.acceso.domain.Rol;
 import com.juanfedevmaster.app.pideya.acceso.service.UsuarioService;
 import com.juanfedevmaster.app.pideya.compartido.error.ErroresSeguridadHandler;
 import jakarta.servlet.DispatcherType;
+import java.time.Clock;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -30,7 +34,8 @@ public class SeguridadConfig {
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
-			ErroresSeguridadHandler erroresSeguridadHandler, UsuarioService usuarioService) throws Exception {
+			ErroresSeguridadHandler erroresSeguridadHandler, UsuarioService usuarioService, Clock reloj,
+			@Value("${server.servlet.session.timeout}") Duration expiracion) throws Exception {
 		return http
 				.authorizeHttpRequests(rutas -> rutas
 						// Sin esto, un error interno se convierte en 401 o 403 al pasar por /error
@@ -43,6 +48,8 @@ public class SeguridadConfig {
 								"/api/restablecimientos").permitAll()
 						.requestMatchers("/api/sesiones/actual", "/api/perfiles/actual", "/api/perfiles/actual/contrasena")
 						.authenticated()
+						.requestMatchers("/api/notificaciones/**")
+						.hasAnyRole(Rol.CLIENTE.name(), Rol.RESTAURANTE.name())
 						.requestMatchers("/api/cliente/**").hasRole(Rol.CLIENTE.name())
 						.requestMatchers("/api/restaurante/**").hasRole(Rol.RESTAURANTE.name())
 						.requestMatchers("/api/administracion/**").hasRole(Rol.ADMINISTRADOR.name())
@@ -54,6 +61,7 @@ public class SeguridadConfig {
 				.requestCache(cache -> cache.requestCache(new NullRequestCache()))
 				.logout(LogoutConfigurer::disable)
 				.addFilterAfter(new SesionVigenteFilter(usuarioService), SecurityContextHolderFilter.class)
+				.addFilterAfter(new ActividadSesionFilter(expiracion, reloj), SesionVigenteFilter.class)
 				.exceptionHandling(errores -> errores
 						.authenticationEntryPoint(erroresSeguridadHandler)
 						.accessDeniedHandler(erroresSeguridadHandler))

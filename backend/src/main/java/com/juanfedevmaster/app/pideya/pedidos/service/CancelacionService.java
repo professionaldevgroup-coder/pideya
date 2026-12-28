@@ -26,12 +26,16 @@ public class CancelacionService {
 
 	private final Clock reloj;
 
+	private final AvisoPedidoService avisoPedidoService;
+
 	public CancelacionService(PedidoRepository pedidoRepository, CuponService cuponService, PagoService pagoService,
-			Clock reloj) {
+			Clock reloj,
+			AvisoPedidoService avisoPedidoService) {
 		this.pedidoRepository = pedidoRepository;
 		this.cuponService = cuponService;
 		this.pagoService = pagoService;
 		this.reloj = reloj;
+		this.avisoPedidoService = avisoPedidoService;
 	}
 
 	/** El pedido debe estar bloqueado por la transacción de quien llama. El motivo solo existe si rechaza el restaurante. */
@@ -42,6 +46,9 @@ public class CancelacionService {
 		pedidoRepository.flush();
 		if (pagado) {
 			cuponService.devolverUso(pedido.getId());
+		}
+		avisoPedidoService.avisar(pedido);
+		if (pagado) {
 			// De último: si algo anterior falla, no se alcanza a pedir a la pasarela
 			pagoService.reembolsar(pedido.getId());
 		}

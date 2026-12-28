@@ -12,9 +12,11 @@ import Layout from './compartido/Layout.tsx'
 import CarritoPage from './features/carrito/CarritoPage.tsx'
 import ResumenPage from './features/carrito/ResumenPage.tsx'
 import DireccionesPage from './features/direcciones/DireccionesPage.tsx'
+import NotificacionesPage from './features/notificaciones/NotificacionesPage.tsx'
 import ComprobantePage from './features/pedidos/ComprobantePage.tsx'
 import MisPedidosPage from './features/pedidos/MisPedidosPage.tsx'
 import PagoPage from './features/pedidos/PagoPage.tsx'
+import PedidoRestaurantePage from './features/pedidos/PedidoRestaurantePage.tsx'
 import PedidosRestaurantePage from './features/pedidos/PedidosRestaurantePage.tsx'
 import AdministracionPage from './features/restaurantes/AdministracionPage.tsx'
 import CatalogoPage from './features/restaurantes/CatalogoPage.tsx'
@@ -59,6 +61,18 @@ function RutasConSesion() {
           <Route
             path="/restaurante/pedidos"
             element={<RutaProtegida rol="RESTAURANTE"><PedidosRestaurantePage /></RutaProtegida>}
+          />
+          <Route
+            path="/restaurante/pedidos/:id"
+            element={<RutaProtegida rol="RESTAURANTE"><PedidoRestaurantePage /></RutaProtegida>}
+          />
+          <Route
+            path="/cliente/notificaciones"
+            element={<RutaProtegida rol="CLIENTE"><NotificacionesPage /></RutaProtegida>}
+          />
+          <Route
+            path="/restaurante/notificaciones"
+            element={<RutaProtegida rol="RESTAURANTE"><NotificacionesPage /></RutaProtegida>}
           />
           <Route
             path="/administracion"

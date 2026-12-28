@@ -7,6 +7,8 @@ import type { Rol } from '../features/acceso/accesoApi.ts'
 import { RUTA_POR_ROL } from '../features/acceso/rutasPorRol.ts'
 import { useSesion } from '../features/acceso/sesionContext.ts'
 import { unidades } from '../features/carrito/unidades.ts'
+import BotonNotificaciones from '../features/notificaciones/BotonNotificaciones.tsx'
+import NotificacionesProvider from '../features/notificaciones/NotificacionesProvider.tsx'
 import ClienteProvider from './ClienteProvider.tsx'
 import { useCliente } from './clienteContext.ts'
 import './Layout.css'
@@ -39,8 +41,15 @@ function Layout() {
       <Outlet />
     </>
   )
-  return usuario?.rol === 'CLIENTE'
-    ? <ClienteProvider key={usuario.correo}>{contenido}</ClienteProvider>
+  if (usuario?.rol === 'CLIENTE') {
+    return (
+      <ClienteProvider key={usuario.correo}>
+        <NotificacionesProvider>{contenido}</NotificacionesProvider>
+      </ClienteProvider>
+    )
+  }
+  return usuario?.rol === 'RESTAURANTE'
+    ? <NotificacionesProvider key={usuario.correo}>{contenido}</NotificacionesProvider>
     : contenido
 }
 
@@ -69,6 +78,8 @@ function Cabecera() {
         </Link>
         {cliente && <Buscador />}
         {usuario && <Navegacion rol={usuario.rol} onSalir={salir} />}
+        {cliente && <BotonNotificaciones ruta="/cliente/notificaciones" />}
+        {usuario?.rol === 'RESTAURANTE' && <BotonNotificaciones ruta="/restaurante/notificaciones" />}
         {cliente && <BotonCarrito />}
       </header>
       {error && <p className="acceso-error cabecera-error" role="alert">{error}</p>}
